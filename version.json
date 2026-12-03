@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/Yukaminam/KnightMind/releases/download/v1.0.0/core_v1.0.0.zip",
+  "sha256": "4fdd8fbc0d8ca7da503bb80995d93051307609cd75fd6f3ff8504125109200d0",
+  "mandatory": false,
+  "changelog": "Phát hành chính thức KnightMind v1.0.0",
+  "history": [
+    {
+      "version": "1.0.0",
+      "url": "https://github.com/Yukaminam/KnightMind/releases/download/v1.0.0/core_v1.0.0.zip",
+      "sha256": "4fdd8fbc0d8ca7da503bb80995d93051307609cd75fd6f3ff8504125109200d0",
+      "changelog": "Phát hành chính thức KnightMind v1.0.0"
+    }
+  ],
+  "stockfish_url": "https://github.com/Yukaminam/KnightMind/releases/download/v1.0.0/stockfish.zip",
+  "stockfish_sha256": "8c523567a99efc81363653a28c0abd6751ef6f0483898913e706e3374d253bd4",
+  "stockfish_version": "19.0",
+  "launcher_version": "1.0.0",
+  "launcher_url": "https://github.com/Yukaminam/KnightMind/releases/download/v1.0.0/KnightMind.exe",
+  "launcher_sha256": "8cf2637e0e990a662e5639c8bf1499d4d8302fb39f114ac9ff8e8a8c3f2df107"
+}
