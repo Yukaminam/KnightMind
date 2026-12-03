@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KnightMind — Practical Chess Coach &amp; Universal Screen Vision Overlay</title>
+  <meta name="description" content="KnightMind is a Windows real-time practical chess coach and universal screen vision overlay that explains opening theory, move depth, tactical motifs, and future lines on any chessboard." />
+
+  <!-- Fontshare: Clash Display & Satoshi for sharp English typography -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
+
+  <!-- Google Fonts: Be Vietnam Pro (Vietnamese diacritics) & JetBrains Mono (telemetry) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#050912',
+            slatecard: '#0b1222',
+            slateelev: '#111c33',
+            skycyan: '#46c8ff',
+            tealpulse: '#14b8a6',
+            tealdeep: '#134e4a',
+            ink: '#f8fafc',
+            muted: '#94a3b8'
+          },
+          fontFamily: {
+            display: ['"Clash Display"', '"Be Vietnam Pro"', 'sans-serif'],
+            sans: ['"Satoshi"', '"Be Vietnam Pro"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-midnight: #050912;
+      --bg-card: #0b1222;
+      --accent-cyan: #46c8ff;
+      --accent-teal: #14b8a6;
+    }
+
+    body {
+      background-color: var(--bg-midnight);
+      color: #f8fafc;
+      font-family: 'Satoshi', 'Be Vietnam Pro', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Clash Display', 'Be Vietnam Pro', sans-serif;
+    }
+
+    /* Automatic Vietnamese font switch for flawless diacritics */
+    html[lang="vi"] body,
+    html[lang="vi"] h1,
+    html[lang="vi"] h2,
+    html[lang="vi"] h3,
+    html[lang="vi"] .font-display {
+      font-family: 'Be Vietnam Pro', sans-serif !important;
+      letter-spacing: -0.015em;
+    }
+
+    /* Subtle Hero Chessboard Grid */
+    .hero-grid {
+      background-image:
+        linear-gradient(to right, rgba(70, 200, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(70, 200, 255, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 20%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 20%, #000 35%, transparent 100%);
+    }
+
+    /* Glassmorphic Surfaces */
+    .glass-nav {
+      background: rgba(11, 18, 34, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(70, 200, 255, 0.16);
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.76) 0%, rgba(11, 18, 34, 0.94) 100%);
+      border: 1px solid rgba(70, 200, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* CTA Gallery Primary Glowing Button with 60fps Shimmer */
+    .cta-glow {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #46c8ff 0%, #0ea5e9 58%, #0284c7 100%);
+      box-shadow: 0 0 30px rgba(70, 200, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    .cta-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 38px rgba(70, 200, 255, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .cta-glow:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .cta-glow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
+      transform: skewX(-22deg);
+      animation: ctaShimmer 4.2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    @keyframes ctaShimmer {
+      0%, 55% { left: -130%; }
+      100% { left: 170%; }
+    }
+
+    /* 60fps Mouse-Follow Spotlight Bento Cards */
+    .spotlight-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(11, 18, 34, 0.94) 100%);
+      border: 1px solid rgba(70, 200, 255, 0.14);
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+      will-change: transform;
+    }
+
+    .spotlight-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(70, 200, 255, 0.36);
+    }
+
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(70, 200, 255, 0.14),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Scroll Reveal Choreography */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Board Themes for Universal Screen Source Switcher */
+    .board-stage {
+      perspective: 1100px;
+    }
+
+    .board-inner {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+      will-change: transform;
+    }
+
+    .board-theme-web .sq-light { background-color: #dce4cf; }
+    .board-theme-web .sq-dark  { background-color: #557a5a; }
+    .board-theme-web .coord-light { color: #3f6043; }
+    .board-theme-web .coord-dark  { color: #e2ead6; }
+
+    .board-theme-roblox .board-inner {
+      transform: rotateX(11deg) scale(0.97);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(70, 200, 255, 0.22);
+    }
+    .board-theme-roblox .sq-light { background-color: #2c3c57; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+    .board-theme-roblox .sq-dark  { background-color: #152034; box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+    .board-theme-roblox .coord-light { color: #94a3b8; }
+    .board-theme-roblox .coord-dark  { color: #64748b; }
+
+    .board-theme-desktop .sq-light { background-color: #e2c6a6; }
+    .board-theme-desktop .sq-dark  { background-color: #8c5a3c; }
+    .board-theme-desktop .coord-light { color: #6f442a; }
+    .board-theme-desktop .coord-dark  { color: #f0dcc3; }
+
+    /* Highlighted Move Squares */
+    .sq-from::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(70, 200, 255, 0.34);
+      box-shadow: inset 0 0 0 2px rgba(70, 200, 255, 0.92);
+      pointer-events: none;
+    }
+    .sq-to::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 184, 166, 0.36);
+      box-shadow: inset 0 0 0 2px rgba(20, 184, 166, 0.95);
+      pointer-events: none;
+    }
+
+    /* Vision Lock Scan Reticle */
+    .vision-corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: #46c8ff;
+      pointer-events: none;
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateY(-10%); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(110%); opacity: 0; }
+    }
+
+    .vision-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #46c8ff, #14b8a6, transparent);
+      box-shadow: 0 0 12px rgba(70, 200, 255, 0.85);
+      animation: scanSweep 3.8s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Smooth Eval Bar Fill */
+    .eval-fill {
+      transition: height 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: height;
+    }
+
+    /* Language Pill Thumb */
+    .lang-thumb {
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Toast Notification */
+    .toast-enter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-exit {
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Footer Glow & Watermark */
+    .footer-glow-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(70, 200, 255, 0.45) 50%, transparent 100%);
+    }
+
+    .footer-watermark {
+      background: linear-gradient(180deg, rgba(70, 200, 255, 0.11) 0%, rgba(5, 9, 18, 0) 92%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      user-select: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="selection:bg-skycyan/30 selection:text-white">
+
+  <!-- Ambient Atmospheric Glows -->
+  <div class="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
+    <div class="absolute -top-44 left-1/2 -translate-x-1/2 w-[960px] h-[540px] rounded-full bg-tealdeep/35 blur-[135px]"></div>
+    <div class="absolute top-36 right-[-140px] w-[420px] h-[420px] rounded-full bg-skycyan/10 blur-[125px]"></div>
+    <div class="absolute bottom-12 left-[-120px] w-[460px] h-[460px] rounded-full bg-tealpulse/10 blur-[140px]"></div>
+  </div>
+
+  <!-- Toast Notification (for Save to Study Vault) -->
+  <div id="vaultToast" class="fixed bottom-5 right-5 z-50 toast-exit transition-all duration-300 max-w-sm rounded-2xl bg-slatecard/95 border border-tealpulse/45 px-4 py-3 shadow-2xl shadow-black/60 backdrop-blur-md flex items-center gap-3">
+    <div class="w-8 h-8 rounded-xl bg-tealpulse/20 text-tealpulse flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <div>
+      <div id="toastTitle" class="text-xs font-bold text-ink">Saved to Study Vault</div>
+      <div id="toastSub" class="text-[11px] text-muted">Pattern archived for post-game review.</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. STICKY GLASSMORPHIC NAVBAR
+  ========================================================== -->
+  <header class="fixed top-3.5 inset-x-0 z-40 px-3 sm:px-4">
+    <nav class="max-w-6xl mx-auto glass-nav rounded-2xl px-4 sm:px-5 py-2.5 shadow-2xl shadow-black/45">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Brand Logo: KnightMind Geometric White Knight Squircle -->
+        <a href="#top" class="flex items-center gap-3 group shrink-0">
+          <svg class="w-9 h-9 shrink-0 drop-shadow-[0_0_12px_rgba(70,200,255,0.4)] transition-transform duration-300 group-hover:scale-105" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KnightMind Icon">
+            <defs>
+              <linearGradient id="kmBgGrad" x1="50" y1="4" x2="50" y2="96" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#172438"/>
+                <stop offset="50%" stop-color="#0a1527"/>
+                <stop offset="100%" stop-color="#050912"/>
+              </linearGradient>
+              <radialGradient id="kmTealGlow" cx="56%" cy="16%" r="50%">
+                <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#0b1222" stop-opacity="0"/>
+              </radialGradient>
+              <clipPath id="kmIconClip">
+                <rect x="4" y="4" width="92" height="92" rx="22"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#kmIconClip)">
+              <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#kmBgGrad)"/>
+              <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#kmTealGlow)"/>
+              <path d="M4 4 H96 V44 C72 52 28 52 4 44 Z" fill="rgba(255,255,255,0.05)"/>
+              <g stroke="#243042" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M35 66 C36 55 44 49 47 44 C41 45 35 46 30 43 C26 40 27 36 31 32 C35 27 40 23 42 19 C44 16 47 16 49 19 C51 21 51 23 53 24 C63 27 69 36 70 49 C71 57 69 62 67 66 Z" fill="#f8fafc"/>
+                <circle cx="43.5" cy="30.5" r="2.1" fill="#243042" stroke="none"/>
+                <rect x="29" y="65" width="42" height="10" rx="5" fill="#f1f5f9"/>
+                <rect x="25" y="73" width="50" height="7" rx="3.5" fill="#e2e8f0"/>
+              </g>
+            </g>
+            <rect x="4" y="4" width="92" height="92" rx="22" stroke="#46c8ff" stroke-width="3.8"/>
+          </svg>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-lg tracking-tight text-ink leading-none">KnightMind</span>
+            <span class="font-mono text-[10px] text-skycyan/85 tracking-wider uppercase mt-0.5" data-i18n="brand_sub">Practical Chess Coach</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-muted">
+          <a href="#live-coach" class="hover:text-ink transition-colors" data-i18n="nav_coach">Live Coach</a>
+          <a href="#features" class="hover:text-ink transition-colors" data-i18n="nav_features">Features</a>
+          <a href="#study-vault" class="hover:text-ink transition-colors" data-i18n="nav_vault">Study Vault</a>
+          <a href="#fair-play" class="hover:text-ink transition-colors" data-i18n="nav_fairplay">Fair Play</a>
+          <a href="#install-guide" class="hover:text-ink transition-colors" data-i18n="nav_install">Install Guide</a>
+        </div>
+
+        <!-- Right Controls: EN | VI Pill + Compact Download CTA + Mobile Menu -->
+        <div class="flex items-center gap-2.5">
+          <button id="langToggle" type="button" aria-label="Switch Language English or Vietnamese" class="relative flex items-center bg-midnight/95 border border-skycyan/25 rounded-full p-1 w-[82px] h-9 cursor-pointer select-none shrink-0">
+            <span id="langThumb" class="lang-thumb absolute left-1 top-1 w-[36px] h-[26px] rounded-full bg-skycyan/20 border border-skycyan/55 shadow-[0_0_12px_rgba(70,200,255,0.3)]"></span>
+            <span id="langEn" class="relative z-10 w-1/2 text-center text-xs font-mono font-semibold text-white transition-colors">EN</span>
+            <span id="langVi" class="relative z-10 w-1/2 text-center text-xs font-mono font-semibold text-muted transition-colors">VI</span>
+          </button>
+
+          <a href="#install-guide" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-midnight bg-skycyan hover:bg-sky-300 transition-all shadow-[0_0_18px_rgba(70,200,255,0.3)]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+            <span data-i18n="nav_cta">Download</span>
+          </a>
+
+          <button id="mobileMenuBtn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl bg-slatecard border border-skycyan/20 text-slate-300 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobileMenu" class="hidden lg:hidden mt-3 pt-3 border-t border-skycyan/10 flex flex-col gap-2 text-sm font-medium text-slate-300">
+        <a href="#live-coach" class="mobile-link py-2 px-3 rounded-xl hover:bg-slateelev/80 hover:text-white" data-i18n="nav_coach">Live Coach</a>
+        <a href="#features" class="mobile-link py-2 px-3 rounded-xl hover:bg-slateelev/80 hover:text-white" data-i18n="nav_features">Features</a>
+        <a href="#study-vault" class="mobile-link py-2 px-3 rounded-xl hover:bg-slateelev/80 hover:text-white" data-i18n="nav_vault">Study Vault</a>
+        <a href="#fair-play" class="mobile-link py-2 px-3 rounded-xl hover:bg-slateelev/80 hover:text-white" data-i18n="nav_fairplay">Fair Play</a>
+        <a href="#install-guide" class="mobile-link py-2 px-3 rounded-xl bg-skycyan/15 text-skycyan font-semibold" data-i18n="nav_install">Install Guide</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       2. HERO SECTION + CTA GALLERY BLOCK
+  ========================================================== -->
+  <section id="top" class="relative pt-32 pb-16 sm:pt-40 sm:pb-20 px-4 overflow-hidden">
+    <div class="hero-grid absolute inset-0 -z-10"></div>
+
+    <div class="max-w-5xl mx-auto text-center">
+      <!-- Live Dynamic Version Status Pill -->
+      <div class="reveal inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slatecard/90 border border-skycyan/25 shadow-lg shadow-black/35 mb-7">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tealpulse opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-tealpulse"></span>
+        </span>
+        <span id="heroVersionBadge" class="font-mono text-xs font-semibold text-skycyan">v1.0.0 • Latest Release</span>
+        <span class="text-slate-600">•</span>
+        <span class="font-mono text-xs text-slate-300">Windows x64</span>
+      </div>
+
+      <!-- Bold Headline -->
+      <h1 class="reveal font-display text-4xl sm:text-5xl lg:text-[4.1rem] font-bold tracking-tight text-ink leading-[1.07] max-w-4xl mx-auto mb-6" data-i18n="hero_title">
+        See Every Board. <span class="text-transparent bg-clip-text bg-gradient-to-r from-skycyan via-sky-300 to-tealpulse">Understand Every Move.</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="reveal text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto mb-9" data-i18n="hero_sub">
+        KnightMind is a real-time practical chess coach and universal screen vision overlay for Windows. Learn opening principles, move depth, tactical traps, and multi-ply future lines directly on any chessboard — Web, Roblox 3D, desktop apps, offline bots, or YouTube videos.
+      </p>
+
+      <!-- High-Craft CTA Gallery Action Block -->
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-7">
+        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" data-download-link class="cta-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+          <span data-i18n="hero_cta_primary">Download KnightMind for Windows</span>
+          <span id="heroCtaVersion" class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-midnight/15 text-midnight font-bold">x64</span>
+        </a>
+
+        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-slatecard/90 hover:bg-slateelev border border-skycyan/20 hover:border-skycyan/45 text-ink font-semibold text-sm sm:text-base transition-all">
+          <svg class="w-4 h-4 text-skycyan" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span data-i18n="hero_cta_secondary">GitHub Releases</span>
+        </a>
+      </div>
+
+      <!-- Metadata Badges -->
+      <div class="reveal flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-mono text-muted">
+        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-skycyan"></span><span>Windows 10/11 x64</span></span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tealpulse"></span><span data-i18n="hero_meta_cython">Native Cython Engine</span></span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-skycyan"></span><span data-i18n="hero_meta_update">Auto-Update</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. INTERACTIVE "LIVE PRACTICAL COACH" DEMO (60FPS)
+  ========================================================== -->
+  <section id="live-coach" class="py-10 sm:py-16 px-4">
+    <div class="max-w-6xl mx-auto reveal">
+      <div class="glass-card rounded-3xl p-4 sm:p-6 lg:p-7 shadow-[0_28px_90px_rgba(0,0,0,0.65)]">
+        <!-- Top Controls: Universal Screen Source Switcher + Vision Lock HUD -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-6 border-b border-skycyan/15">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-muted mr-1" data-i18n="demo_source_label">Screen Source:</span>
+            <button type="button" data-platform="web" class="platform-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-skycyan/45 bg-skycyan/15 text-ink cursor-pointer" data-i18n="plat_web">Web Browser</button>
+            <button type="button" data-platform="roblox" class="platform-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-slate-800 bg-midnight/70 text-muted hover:text-ink cursor-pointer" data-i18n="plat_roblox">Roblox 3D</button>
+            <button type="button" data-platform="desktop" class="platform-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-slate-800 bg-midnight/70 text-muted hover:text-ink cursor-pointer" data-i18n="plat_desktop">Desktop / Video</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-tealdeep/40 border border-tealpulse/35 font-mono text-[11px] text-tealpulse">
+              <span class="w-2 h-2 rounded-full bg-tealpulse animate-pulse"></span>
+              <span data-i18n="demo_vision_pill">Vision Lock • 60 FPS</span>
+            </div>
+            <button id="toggleVisionFrame" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-mono font-semibold border border-skycyan/35 bg-skycyan/15 text-skycyan hover:bg-skycyan/25 transition-colors cursor-pointer" data-i18n="demo_toggle_on">HUD: ON</button>
+          </div>
+        </div>
+
+        <!-- 3 Accurate Chess Scenarios -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
+          <button type="button" data-scenario="opening" class="scenario-btn text-left p-3.5 rounded-2xl border border-skycyan/45 bg-skycyan/12 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-skycyan font-semibold" data-i18n="scen1_tag">01 • Opening Theory</span>
+              <span class="font-mono text-[10px] text-tealpulse">+1.8</span>
+            </div>
+            <div class="font-display font-semibold text-sm text-ink" data-i18n="scen1_name">Italian Game</div>
+            <div class="text-xs text-muted truncate mt-0.5" data-i18n="scen1_sub">Center control &amp; d4 break</div>
+          </button>
+
+          <button type="button" data-scenario="tactic" class="scenario-btn text-left p-3.5 rounded-2xl border border-slate-800 bg-midnight/65 hover:border-skycyan/25 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted font-semibold" data-i18n="scen2_tag">02 • Tactical Vision</span>
+              <span class="font-mono text-[10px] text-tealpulse">+4.2</span>
+            </div>
+            <div class="font-display font-semibold text-sm text-ink" data-i18n="scen2_name">Discovered Check &amp; Capture</div>
+            <div class="text-xs text-muted truncate mt-0.5" data-i18n="scen2_sub">E-file pin &amp; double attack</div>
+          </button>
+
+          <button type="button" data-scenario="endgame" class="scenario-btn text-left p-3.5 rounded-2xl border border-slate-800 bg-midnight/65 hover:border-skycyan/25 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-muted font-semibold" data-i18n="scen3_tag">03 • Endgame Depth</span>
+              <span class="font-mono text-[10px] text-tealpulse">+M6</span>
+            </div>
+            <div class="font-display font-semibold text-sm text-ink" data-i18n="scen3_name">Lucena Bridge</div>
+            <div class="text-xs text-muted truncate mt-0.5" data-i18n="scen3_sub">Cut off king &amp; shield promotion</div>
+          </button>
+        </div>
+
+        <!-- Main Split: Eval Bar + 8x8 Board | Live Coach HUD -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
+          <!-- LEFT: Eval Bar + 8x8 Board -->
+          <div class="lg:col-span-6 flex items-stretch gap-3">
+            <!-- Smooth Vertical Eval Bar -->
+            <div class="w-9 rounded-2xl bg-midnight border border-skycyan/20 relative overflow-hidden flex flex-col justify-end shrink-0 shadow-inner">
+              <div id="evalFill" class="eval-fill w-full bg-gradient-to-t from-skycyan via-sky-300 to-white" style="height: 66%;"></div>
+              <span id="evalText" class="absolute top-2 inset-x-0 text-center font-mono text-[10px] font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">+1.8</span>
+              <span class="absolute bottom-2 inset-x-0 text-center font-mono text-[9px] font-bold text-midnight/85">W</span>
+            </div>
+
+            <!-- 8x8 Board Stage -->
+            <div id="boardContainer" class="board-stage board-theme-web relative flex-1 aspect-square select-none">
+              <div class="board-inner relative w-full h-full rounded-2xl overflow-hidden border border-skycyan/25 bg-midnight shadow-2xl">
+                <!-- Vision Lock Bounding HUD -->
+                <div id="visionFrameOverlay" class="absolute inset-2 z-20 pointer-events-none transition-opacity duration-300">
+                  <div class="vision-corner top-0 left-0 border-t-2 border-l-2 rounded-tl-md"></div>
+                  <div class="vision-corner top-0 right-0 border-t-2 border-r-2 rounded-tr-md"></div>
+                  <div class="vision-corner bottom-0 left-0 border-b-2 border-l-2 rounded-bl-md"></div>
+                  <div class="vision-corner bottom-0 right-0 border-b-2 border-r-2 rounded-br-md"></div>
+                  <div class="vision-scanline"></div>
+                  <div class="absolute top-1.5 right-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-midnight/85 border border-skycyan/35 font-mono text-[9px] uppercase tracking-wider text-skycyan">
+                    <span class="w-1.5 h-1.5 rounded-full bg-tealpulse"></span>
+                    <span id="boardPlatformBadge">WEB CAPTURE</span>
+                  </div>
+                </div>
+
+                <!-- 64 Chess Squares -->
+                <div id="chessGrid" class="grid grid-cols-8 grid-rows-8 w-full h-full"></div>
+
+                <!-- Dynamic SVG Move Arrows -->
+                <svg id="arrowsSvg" viewBox="0 0 800 800" class="absolute inset-0 w-full h-full z-10 pointer-events-none">
+                  <defs>
+                    <marker id="headCyan" markerWidth="5.5" markerHeight="5.5" refX="3.2" refY="2.75" orient="auto">
+                      <polygon points="0 0, 5.5 2.75, 0 5.5" fill="#46c8ff"/>
+                    </marker>
+                    <marker id="headTeal" markerWidth="5.5" markerHeight="5.5" refX="3.2" refY="2.75" orient="auto">
+                      <polygon points="0 0, 5.5 2.75, 0 5.5" fill="#14b8a6"/>
+                    </marker>
+                  </defs>
+                  <g id="arrowsLayer"></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Coach Analysis Panel -->
+          <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <!-- Opening / Position Header + Depth + Why This Move -->
+              <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span id="hudOpeningTag" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-skycyan/15 border border-skycyan/30 font-mono text-[11px] font-semibold text-skycyan">
+                    Italian Game • Center Break
+                  </span>
+                  <div class="flex items-center gap-2 font-mono text-[11px]">
+                    <span id="hudMoveRating" class="px-2 py-0.5 rounded-md bg-tealpulse/15 text-tealpulse border border-tealpulse/30 font-semibold">Best Move</span>
+                    <span id="hudDepth" class="text-slate-300">Depth 22 • +1.8</span>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted mb-1.5">
+                    <svg class="w-3.5 h-3.5 text-skycyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    <span data-i18n="hud_why_label">Why This Move Works</span>
+                  </div>
+                  <p id="hudWhyText" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+              </div>
+
+              <!-- Interactive 4-Ply Future Line (PV) Stepper -->
+              <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-mono uppercase tracking-wider text-muted" data-i18n="hud_pv_label">4-Ply Future Line (Click to step board)</span>
+                  <span id="hudPlyCounter" class="font-mono text-[11px] text-skycyan">Ply 1 / 4</span>
+                </div>
+
+                <div id="pvStepper" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3"></div>
+
+                <div class="rounded-xl bg-slatecard/95 border border-tealpulse/25 p-3 flex items-start gap-2.5">
+                  <span id="plyBadgeNum" class="mt-0.5 w-5 h-5 rounded-md bg-tealpulse/20 text-tealpulse font-mono text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                  <p id="hudPlyTakeaway" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Save to Study Vault Action Bar -->
+            <div class="rounded-2xl bg-gradient-to-r from-slatecard to-tealdeep/25 border border-skycyan/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+              <div>
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-slate-300 font-semibold" data-i18n="vault_title">Personal Study Vault</span>
+                  <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-midnight border border-skycyan/25 text-skycyan">
+                    <span data-i18n="vault_saved_label">Saved to Vault</span> (<strong id="vaultCount">3</strong>)
+                  </span>
+                </div>
+                <div id="vaultTags" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <button id="saveVaultBtn" type="button" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-skycyan/40 bg-skycyan/15 hover:bg-skycyan/25 text-skycyan cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                <span id="vaultBtnText" data-i18n="vault_btn_save">Save to Study Vault</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. BENTO GRID FEATURES ("BUILT FOR REAL-GAME MASTERY")
+  ========================================================== -->
+  <section id="features" class="py-20 sm:py-28 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+        <span class="font-mono text-xs uppercase tracking-widest text-skycyan" data-i18n="bento_kicker">Built for Real-Game Mastery</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-ink mt-2.5 mb-4" data-i18n="bento_title">Understand Every Position. Anywhere on Screen.</h2>
+        <p class="text-muted text-sm sm:text-base" data-i18n="bento_sub">
+          Engineered as a live practical chess coach combining universal screen vision, deep move reasoning, personal pattern memory, and native Cython speed.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Card 1: Universal Screen Vision -->
+        <div class="spotlight-card reveal lg:col-span-7 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-tealpulse/15 border border-tealpulse/30 flex items-center justify-center text-tealpulse mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink mb-2.5" data-i18n="b1_title">Universal Screen Vision</h3>
+            <p class="text-sm sm:text-base text-muted leading-relaxed" data-i18n="b1_desc">
+              No browser extensions or DOM hooks required. KnightMind locks directly onto any chessboard rendered on your monitor — Chess.com, Lichess, Roblox 3D chess, desktop apps, offline bots, or YouTube match streams.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-tealpulse shrink-0"></span><span>Chess.com &amp; Lichess</span></div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-skycyan shrink-0"></span><span>Roblox 3D Chess</span></div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-tealpulse shrink-0"></span><span data-i18n="env_desktop">Desktop Clients</span></div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-skycyan shrink-0"></span><span data-i18n="env_bots">Offline Bots</span></div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-tealpulse shrink-0"></span><span data-i18n="env_video">YouTube Streams</span></div>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-midnight/90 border border-skycyan/15 text-xs font-medium text-slate-200"><span class="w-2 h-2 rounded-full bg-skycyan shrink-0"></span><span data-i18n="env_skins">Any Board Theme</span></div>
+          </div>
+        </div>
+
+        <!-- Card 2: Deep Move Explanations -->
+        <div class="spotlight-card reveal lg:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-skycyan/15 border border-skycyan/30 flex items-center justify-center text-skycyan mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h3 class="font-display text-xl font-bold text-ink mb-2.5" data-i18n="b2_title">Deep Move Explanations</h3>
+            <p class="text-sm text-muted leading-relaxed" data-i18n="b2_desc">
+              Breaks down opening theory, calculation depth, tactical motifs, and multi-ply future lines so you train real board vision instead of blindly following arrows.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-midnight/90 border border-skycyan/15 p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-skycyan font-semibold">4. c3 — Italian Center</span>
+              <span class="text-tealpulse">Depth 22</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-slatecard overflow-hidden">
+              <div class="h-full w-4/5 rounded-full bg-gradient-to-r from-skycyan to-tealpulse"></div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-mono flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-skycyan/20 text-skycyan">c3</span>
+              <span class="text-slate-600">→</span>
+              <span class="px-2 py-0.5 rounded bg-slatecard text-slate-300">Nf6</span>
+              <span class="text-slate-600">→</span>
+              <span class="px-2 py-0.5 rounded bg-tealpulse/20 text-tealpulse">d4</span>
+              <span class="text-slate-600">→</span>
+              <span class="px-2 py-0.5 rounded bg-slatecard text-slate-300">exd4</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Personal Study Vault (Interactive Filter Pills) -->
+        <div id="study-vault" class="spotlight-card reveal lg:col-span-7 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="w-11 h-11 rounded-2xl bg-skycyan/15 border border-skycyan/30 flex items-center justify-center text-skycyan">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+              </div>
+              <!-- Interactive Vault Filter Pills -->
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-vault-filter="playstyles" class="vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-skycyan/45 bg-skycyan/15 text-skycyan cursor-pointer" data-i18n="vf_playstyles">Playstyles</button>
+                <button type="button" data-vault-filter="puzzles" class="vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-700 bg-midnight/80 text-muted hover:text-ink cursor-pointer" data-i18n="vf_puzzles">Puzzles</button>
+                <button type="button" data-vault-filter="captures" class="vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-700 bg-midnight/80 text-muted hover:text-ink cursor-pointer" data-i18n="vf_captures">Captures</button>
+                <button type="button" data-vault-filter="checks" class="vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-700 bg-midnight/80 text-muted hover:text-ink cursor-pointer" data-i18n="vf_checks">Checks</button>
+              </div>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-ink mb-2" data-i18n="b3_title">Personal Study Vault</h3>
+            <p class="text-sm text-muted leading-relaxed" data-i18n="b3_desc">
+              Automatically logs your practical playstyles, tactical puzzles, decisive captures, and check motifs locally so every session builds your personal chess library.
+            </p>
+          </div>
+          <!-- Dynamic Filtered Vault Preview List -->
+          <div id="vaultHistoryList" class="space-y-2"></div>
+        </div>
+
+        <!-- Card 4: Native Performance -->
+        <div class="spotlight-card reveal lg:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-tealpulse/15 border border-tealpulse/30 flex items-center justify-center text-tealpulse mb-5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <h3 class="font-display text-xl font-bold text-ink mb-2.5" data-i18n="b4_title">Native Cython Performance</h3>
+            <p class="text-sm text-muted leading-relaxed" data-i18n="b4_desc">
+              Compiled Cython core modules deliver ultra-low latency screen recognition, smooth 60fps overlay rendering, and silent background auto-updates with instant rollback.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 font-mono">
+            <div class="rounded-2xl bg-midnight/90 border border-skycyan/15 p-3.5">
+              <div class="text-lg font-bold text-skycyan">~1.2 ms</div>
+              <div class="text-[11px] text-muted mt-0.5" data-i18n="b4_stat1">Board Sync</div>
+            </div>
+            <div class="rounded-2xl bg-midnight/90 border border-tealpulse/20 p-3.5">
+              <div class="text-lg font-bold text-tealpulse">Native x64</div>
+              <div class="text-[11px] text-muted mt-0.5" data-i18n="b4_stat2">Cython Core</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. TRANSPARENT FAIR PLAY & ETHICS SECTION
+  ========================================================== -->
+  <section id="fair-play" class="py-12 sm:py-16 px-4">
+    <div class="max-w-5xl mx-auto reveal">
+      <div class="rounded-3xl p-6 sm:p-9 bg-gradient-to-br from-slatecard via-slatecard to-tealdeep/20 border border-skycyan/25 shadow-2xl shadow-black/45">
+        <div class="flex flex-col md:flex-row gap-6 items-start">
+          <div class="w-12 h-12 rounded-2xl bg-skycyan/15 border border-skycyan/35 flex items-center justify-center text-skycyan shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          </div>
+          <div class="flex-1">
+            <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-tealpulse mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-tealpulse"></span>
+              <span data-i18n="fp_kicker">Transparency &amp; Ethics</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mb-3" data-i18n="fp_title">Fair Play &amp; Responsible Use</h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5" data-i18n="fp_body">
+              We believe in being completely honest: any real-time screen analysis overlay can be misused if brought into rated competitive matches. KnightMind is built for practical coaching — helping you understand <em>why</em> strong moves work rather than blindly copying engine lines.
+            </p>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="rounded-2xl bg-midnight/85 border border-tealpulse/25 p-4">
+                <div class="font-semibold text-tealpulse mb-1.5" data-i18n="fp_good_title">Intended For Learning</div>
+                <p class="text-muted leading-relaxed" data-i18n="fp_good_desc">Opening study, playing vs. bots, solving tactical puzzles, unrated training games, casual Roblox boards, and post-game video review.</p>
+              </div>
+              <div class="rounded-2xl bg-midnight/85 border border-slate-700/80 p-4">
+                <div class="font-semibold text-slate-200 mb-1.5" data-i18n="fp_avoid_title">Respect Competitive Integrity</div>
+                <p class="text-muted leading-relaxed" data-i18n="fp_avoid_desc">Please respect fair play rules on rated competitive platforms and tournaments. Real improvement comes from mastering the ideas you study.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. SMARTSCREEN & QUICK SETUP GUIDE + CHANGELOG STRIP
+  ========================================================== -->
+  <section id="install-guide" class="py-16 sm:py-24 px-4">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Quick 2-Step Setup & Download Card -->
+        <div class="lg:col-span-7 reveal">
+          <div class="relative h-full rounded-3xl p-7 sm:p-9 overflow-hidden border border-skycyan/30 bg-gradient-to-br from-[#0e1c36] via-slatecard to-[#07101f] shadow-[0_24px_85px_rgba(70,200,255,0.14)] flex flex-col justify-between">
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[440px] h-[200px] rounded-full bg-skycyan/16 blur-[85px] pointer-events-none"></div>
+
+            <div class="relative z-10">
+              <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-midnight/80 border border-skycyan/30 font-mono text-xs text-skycyan">
+                  <span class="w-2 h-2 rounded-full bg-tealpulse"></span>
+                  <span id="dlVersionBadge">Latest Release</span>
+                </span>
+                <span id="dlDateBadge" class="hidden font-mono text-xs text-muted"></span>
+              </div>
+
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3" data-i18n="dl_title">Quick 2-Step Setup on Windows</h2>
+              <p class="text-sm text-slate-300 leading-relaxed mb-6" data-i18n="dl_sub">
+                Download the portable launcher from GitHub Releases. Stockfish and core vision modules download automatically on first launch.
+              </p>
+
+              <!-- 2-Step Visual Setup Steps -->
+              <div class="grid sm:grid-cols-2 gap-3 mb-6">
+                <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-6 h-6 rounded-lg bg-skycyan/20 text-skycyan font-mono text-xs font-bold flex items-center justify-center">1</span>
+                    <span class="font-semibold text-sm text-ink" data-i18n="step1_title">Extract Archive</span>
+                  </div>
+                  <p class="text-xs text-muted leading-relaxed" data-i18n="step1_desc">Unzip the downloaded folder anywhere on your PC (e.g., Desktop or D:\KnightMind).</p>
+                </div>
+                <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="w-6 h-6 rounded-lg bg-tealpulse/20 text-tealpulse font-mono text-xs font-bold flex items-center justify-center">2</span>
+                    <span class="font-semibold text-sm text-ink" data-i18n="step2_title">Launch KnightMind.exe</span>
+                  </div>
+                  <p class="text-xs text-muted leading-relaxed" data-i18n="step2_desc">Run KnightMind.exe, open any chessboard on your screen, and press Lock Board.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row gap-3">
+              <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" data-download-link class="cta-glow flex-1 inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                <span data-i18n="dl_btn_primary">Download KnightMind for Windows</span>
+              </a>
+              <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-midnight/80 hover:bg-midnight border border-skycyan/20 text-slate-200 hover:text-white font-semibold text-sm transition-all" data-i18n="dl_btn_all">
+                All Releases
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Windows Defender SmartScreen Visual Mini-Mockup -->
+        <div class="lg:col-span-5 reveal">
+          <div class="h-full rounded-3xl p-6 sm:p-8 bg-gradient-to-b from-[#0b2345] to-[#08152b] border border-skycyan/30 shadow-2xl shadow-black/50 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2.5 mb-3">
+                <svg class="w-5 h-5 text-skycyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="font-mono text-xs uppercase tracking-wider text-skycyan font-semibold" data-i18n="ss_badge">Windows SmartScreen Help</span>
+              </div>
+
+              <h3 class="font-display text-xl font-bold text-ink mb-2" data-i18n="ss_title">First-Time Launch Notice</h3>
+              <p class="text-xs sm:text-sm text-slate-300/90 leading-relaxed mb-5" data-i18n="ss_desc">
+                Because KnightMind is an independent Windows app without a paid EV code-signing certificate, Windows Defender SmartScreen may show a blue prompt once:
+              </p>
+
+              <!-- Mini Windows Defender SmartScreen Dialog Mockup -->
+              <div class="rounded-2xl bg-[#005a9e] border border-sky-300/40 p-4 shadow-xl mb-5">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/90"></span>
+                  <div class="text-sm font-semibold text-white">Windows protected your PC</div>
+                </div>
+                <p class="text-[11px] text-sky-100/90 leading-snug mb-3.5">
+                  Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.
+                </p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/20">
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-midnight/60 text-skycyan font-mono text-[10px] font-bold">1</span>
+                    <span class="text-xs font-semibold text-white underline underline-offset-4" data-i18n="ss_step1">Click "More info"</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#004578] text-xs font-bold shadow">
+                    <span class="px-1 rounded bg-[#005a9e]/15 text-[#005a9e] font-mono text-[10px]">2</span>
+                    <span data-i18n="ss_step2">Click "Run anyway"</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-midnight/65 border border-skycyan/15 px-3.5 py-2.5 font-mono text-[11px] text-slate-300" data-i18n="ss_tip">
+              Always verify downloads come from Yukaminam/KnightMind.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Dynamic Changelog / Release Info Strip -->
+      <div class="reveal rounded-2xl bg-slatecard/90 border border-skycyan/15 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-skycyan/15 border border-skycyan/30 text-skycyan flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="font-mono text-xs font-bold text-skycyan uppercase tracking-wider" data-i18n="cl_label">Latest Changelog</span>
+              <span id="clVersionTag" class="font-mono text-[11px] px-2 py-0.5 rounded bg-midnight border border-slate-700 text-slate-300">v1.0.0</span>
+            </div>
+            <p id="clNotesText" class="text-xs sm:text-sm text-muted leading-relaxed" data-i18n="cl_default">
+              Compiled Cython vision core, universal screen capture for Web/Roblox/Desktop boards, real-time move explanations, and automatic launcher updates.
+            </p>
+          </div>
+        </div>
+        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="shrink-0 font-mono text-xs text-skycyan hover:text-white transition-colors underline underline-offset-4" data-i18n="cl_link">
+          View full history →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       8. REFINED FOOTER (footer.design AESTHETIC)
+  ========================================================== -->
+  <footer class="relative bg-[#04070f] pt-14 pb-4 px-4 overflow-hidden">
+    <div class="footer-glow-line max-w-6xl mx-auto mb-14"></div>
+
+    <div class="max-w-6xl mx-auto relative z-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-800/75">
+        <!-- Brand Column -->
+        <div class="lg:col-span-5">
+          <div class="flex items-center gap-3 mb-4">
+            <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="92" height="92" rx="22" fill="#0b1222" stroke="#46c8ff" stroke-width="4"/>
+              <path d="M35 66 C36 55 44 49 47 44 C41 45 35 46 30 43 C26 40 27 36 31 32 C35 27 40 23 42 19 C44 16 47 16 49 19 C51 21 51 23 53 24 C63 27 69 36 70 49 C71 57 69 62 67 66 Z" fill="#f8fafc"/>
+              <rect x="29" y="65" width="42" height="9" rx="4.5" fill="#f1f5f9"/>
+              <rect x="25" y="73" width="50" height="6.5" rx="3.2" fill="#e2e8f0"/>
+            </svg>
+            <span class="font-display font-bold text-lg text-ink">KnightMind</span>
+          </div>
+          <p class="text-sm text-muted leading-relaxed max-w-sm mb-5" data-i18n="footer_desc">
+            Practical real-time chess coach and universal screen vision overlay for Windows. Built to help players understand every board and every move.
+          </p>
+          <button id="footerLangToggle" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slatecard border border-skycyan/25 text-xs font-mono text-skycyan hover:bg-slateelev transition-colors cursor-pointer">
+            <span data-i18n="footer_lang_btn">Switch to Tiếng Việt (VI)</span>
+          </button>
+        </div>
+
+        <!-- Product Links -->
+        <div class="lg:col-span-3">
+          <h4 class="font-mono text-xs uppercase tracking-wider text-ink font-semibold mb-4" data-i18n="footer_col1">Product</h4>
+          <ul class="space-y-2.5 text-sm text-muted">
+            <li><a href="#install-guide" class="hover:text-skycyan transition-colors" data-i18n="nav_cta">Download</a></li>
+            <li><a href="#live-coach" class="hover:text-skycyan transition-colors" data-i18n="nav_coach">Live Coach</a></li>
+            <li><a href="#features" class="hover:text-skycyan transition-colors" data-i18n="nav_features">Features</a></li>
+            <li><a href="#study-vault" class="hover:text-skycyan transition-colors" data-i18n="nav_vault">Study Vault</a></li>
+          </ul>
+        </div>
+
+        <!-- Resources Links -->
+        <div class="lg:col-span-4">
+          <h4 class="font-mono text-xs uppercase tracking-wider text-ink font-semibold mb-4" data-i18n="footer_col2">Resources &amp; Trust</h4>
+          <ul class="space-y-2.5 text-sm text-muted">
+            <li><a href="https://github.com/Yukaminam/KnightMind" target="_blank" rel="noopener noreferrer" class="hover:text-skycyan transition-colors">GitHub Repository</a></li>
+            <li><a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="hover:text-skycyan transition-colors" data-i18n="dl_btn_all">All Releases</a></li>
+            <li><a href="#fair-play" class="hover:text-skycyan transition-colors" data-i18n="nav_fairplay">Fair Play Policy</a></li>
+            <li><a href="#install-guide" class="hover:text-skycyan transition-colors" data-i18n="ss_badge">Windows SmartScreen Help</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Copyright Row -->
+      <div class="pt-6 pb-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted font-mono">
+        <span>© <span id="yearNow">2026</span> Yukaminam / KnightMind.</span>
+        <span data-i18n="footer_tagline">Practical Chess Coaching • Universal Screen Vision</span>
+      </div>
+    </div>
+
+    <!-- Large Subtle Watermark Wordmark -->
+    <div class="max-w-6xl mx-auto text-center overflow-hidden -mb-6 sm:-mb-10 mt-2">
+      <div class="footer-watermark font-display font-bold text-[4.5rem] sm:text-[8.5rem] lg:text-[11rem] leading-none tracking-tight">
+        KnightMind
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       JAVASCRIPT: i18n, 60FPS INTERACTIONS, CHESS DEMO & VERSION API
+  ========================================================== -->
+  <script>
+    (() => {
+      const REPO_URL = 'https://github.com/Yukaminam/KnightMind';
+      const RELEASES_URL = 'https://github.com/Yukaminam/KnightMind/releases';
+      const VERSION_JSON_URL = 'https://raw.githubusercontent.com/Yukaminam/KnightMind/main/version.json';
+
+      /* -------------------------------------------------------
+         1. BILINGUAL DICTIONARY (EN / VI)
+      -------------------------------------------------------- */
+      const I18N = {
+        en: {
+          brand_sub: 'Practical Chess Coach',
+          nav_coach: 'Live Coach',
+          nav_features: 'Features',
+          nav_vault: 'Study Vault',
+          nav_fairplay: 'Fair Play',
+          nav_install: 'Install Guide',
+          nav_cta: 'Download',
+          hero_title: 'See Every Board. <span class="text-transparent bg-clip-text bg-gradient-to-r from-skycyan via-sky-300 to-tealpulse">Understand Every Move.</span>',
+          hero_sub: 'KnightMind is a real-time practical chess coach and universal screen vision overlay for Windows. Learn opening principles, move depth, tactical traps, and multi-ply future lines directly on any chessboard — Web, Roblox 3D, desktop apps, offline bots, or YouTube videos.',
+          hero_cta_primary: 'Download KnightMind for Windows',
+          hero_cta_secondary: 'GitHub Releases',
+          hero_meta_cython: 'Native Cython Engine',
+          hero_meta_update: 'Auto-Update',
+          demo_source_label: 'Screen Source:',
+          plat_web: 'Web Browser',
+          plat_roblox: 'Roblox 3D',
+          plat_desktop: 'Desktop / Video',
+          demo_vision_pill: 'Vision Lock • 60 FPS',
+          demo_toggle_on: 'HUD: ON',
+          demo_toggle_off: 'HUD: OFF',
+          scen1_tag: '01 • Opening Theory',
+          scen1_name: 'Italian Game',
+          scen1_sub: 'Center control & d4 break',
+          scen2_tag: '02 • Tactical Vision',
+          scen2_name: 'Discovered Check & Capture',
+          scen2_sub: 'E-file pin & double attack',
+          scen3_tag: '03 • Endgame Depth',
+          scen3_name: 'Lucena Bridge',
+          scen3_sub: 'Cut off king & shield promotion',
+          hud_why_label: 'Why This Move Works',
+          hud_pv_label: '4-Ply Future Line (Click to step board)',
+          vault_title: 'Personal Study Vault',
+          vault_saved_label: 'Saved to Vault',
+          vault_btn_save: 'Save to Study Vault',
+          vault_btn_saved: 'Saved in Vault',
+          bento_kicker: 'Built for Real-Game Mastery',
+          bento_title: 'Understand Every Position. Anywhere on Screen.',
+          bento_sub: 'Engineered as a live practical chess coach combining universal screen vision, deep move reasoning, personal pattern memory, and native Cython speed.',
+          b1_title: 'Universal Screen Vision',
+          b1_desc: 'No browser extensions or DOM hooks required. KnightMind locks directly onto any chessboard rendered on your monitor — Chess.com, Lichess, Roblox 3D chess, desktop apps, offline bots, or YouTube match streams.',
+          env_desktop: 'Desktop Clients',
+          env_bots: 'Offline Bots',
+          env_video: 'YouTube Streams',
+          env_skins: 'Any Board Theme',
+          b2_title: 'Deep Move Explanations',
+          b2_desc: 'Breaks down opening theory, calculation depth, tactical motifs, and multi-ply future lines so you train real board vision instead of blindly following arrows.',
+          b3_title: 'Personal Study Vault',
+          b3_desc: 'Automatically logs your practical playstyles, tactical puzzles, decisive captures, and check motifs locally so every session builds your personal chess library.',
+          vf_playstyles: 'Playstyles',
+          vf_puzzles: 'Puzzles',
+          vf_captures: 'Captures',
+          vf_checks: 'Checks',
+          b4_title: 'Native Cython Performance',
+          b4_desc: 'Compiled Cython core modules deliver ultra-low latency screen recognition, smooth 60fps overlay rendering, and silent background auto-updates with instant rollback.',
+          b4_stat1: 'Board Sync',
+          b4_stat2: 'Cython Core',
+          fp_kicker: 'Transparency & Ethics',
+          fp_title: 'Fair Play & Responsible Use',
+          fp_body: 'We believe in being completely honest: any real-time screen analysis overlay can be misused if brought into rated competitive matches. KnightMind is built for practical coaching — helping you understand <em>why</em> strong moves work rather than blindly copying engine lines.',
+          fp_good_title: 'Intended For Learning',
+          fp_good_desc: 'Opening study, playing vs. bots, solving tactical puzzles, unrated training games, casual Roblox boards, and post-game video review.',
+          fp_avoid_title: 'Respect Competitive Integrity',
+          fp_avoid_desc: 'Please respect fair play rules on rated competitive platforms and tournaments. Real improvement comes from mastering the ideas you study.',
+          dl_title: 'Quick 2-Step Setup on Windows',
+          dl_sub: 'Download the portable launcher from GitHub Releases. Stockfish and core vision modules download automatically on first launch.',
+          step1_title: 'Extract Archive',
+          step1_desc: 'Unzip the downloaded folder anywhere on your PC (e.g., Desktop or D:\\KnightMind).',
+          step2_title: 'Launch KnightMind.exe',
+          step2_desc: 'Run KnightMind.exe, open any chessboard on your screen, and press Lock Board.',
+          dl_btn_primary: 'Download KnightMind for Windows',
+          dl_btn_all: 'All Releases',
+          ss_badge: 'Windows SmartScreen Help',
+          ss_title: 'First-Time Launch Notice',
+          ss_desc: 'Because KnightMind is an independent Windows app without a paid EV code-signing certificate, Windows Defender SmartScreen may show a blue prompt once:',
+          ss_step1: 'Click "More info"',
+          ss_step2: 'Click "Run anyway"',
+          ss_tip: 'Always verify downloads come from Yukaminam/KnightMind.',
+          cl_label: 'Latest Changelog',
+          cl_default: 'Compiled Cython vision core, universal screen capture for Web/Roblox/Desktop boards, real-time move explanations, and automatic launcher updates.',
+          cl_link: 'View full history →',
+          footer_desc: 'Practical real-time chess coach and universal screen vision overlay for Windows. Built to help players understand every board and every move.',
+          footer_lang_btn: 'Switch to Tiếng Việt (VI)',
+          footer_col1: 'Product',
+          footer_col2: 'Resources & Trust',
+          footer_tagline: 'Practical Chess Coaching • Universal Screen Vision',
+          toast_title: 'Saved to Study Vault',
+          toast_sub: 'Pattern archived for post-game review.'
+        },
+        vi: {
+          brand_sub: 'Huấn Luyện Cờ Thực Chiến',
+          nav_coach: 'Huấn Luyện Trực Tiếp',
+          nav_features: 'Tính Năng',
+          nav_vault: 'Kho Học Tập',
+          nav_fairplay: 'Fair Play',
+          nav_install: 'Cài Đặt',
+          nav_cta: 'Tải Xuống',
+          hero_title: 'Đọc Mọi Bàn Cờ. <span class="text-transparent bg-clip-text bg-gradient-to-r from-skycyan via-sky-300 to-tealpulse">Hiểu Sâu Từng Nước Đi.</span>',
+          hero_sub: 'KnightMind là trợ lý huấn luyện cờ vua thực chiến và lớp phủ thị giác toàn màn hình cho Windows. Giải thích lý thuyết khai cuộc, độ sâu tính toán, bẫy chiến thuật và chuỗi nước đi tương lai trên mọi bàn cờ — Web, Roblox 3D, app desktop, đấu bot hay video YouTube.',
+          hero_cta_primary: 'Tải KnightMind cho Windows',
+          hero_cta_secondary: 'GitHub Releases',
+          hero_meta_cython: 'Lõi Cython Tốc Độ Cao',
+          hero_meta_update: 'Tự Động Cập Nhật',
+          demo_source_label: 'Nguồn Màn Hình:',
+          plat_web: 'Trình Duyệt Web',
+          plat_roblox: 'Roblox 3D',
+          plat_desktop: 'Desktop / Video',
+          demo_vision_pill: 'Khóa Thị Giác • 60 FPS',
+          demo_toggle_on: 'Khung HUD: BẬT',
+          demo_toggle_off: 'Khung HUD: TẮT',
+          scen1_tag: '01 • Lý Thuyết Khai Cuộc',
+          scen1_name: 'Khai Cuộc Ý (Italian)',
+          scen1_sub: 'Kiểm soát trung tâm & đẩy d4',
+          scen2_tag: '02 • Nhãn Quan Chiến Thuật',
+          scen2_name: 'Chiếu Mở & Ăn Quân',
+          scen2_sub: 'Ghim cột e & đòn tấn công đôi',
+          scen3_tag: '03 • Chiều Sâu Cờ Tàn',
+          scen3_name: 'Cầu Lucena',
+          scen3_sub: 'Cắt Vua đối phương & phong cấp',
+          hud_why_label: 'Vì Sao Nước Này Mạnh?',
+          hud_pv_label: 'Chuỗi 4 Nước Tương Lai (Bấm để xem)',
+          vault_title: 'Kho Dữ Liệu Học Tập',
+          vault_saved_label: 'Đã lưu vào Kho',
+          vault_btn_save: 'Lưu vào Kho Học Tập',
+          vault_btn_saved: 'Đã Lưu Trong Kho',
+          bento_kicker: 'Xây Dựng Để Làm Chủ Thực Chiến',
+          bento_title: 'Hiểu Trọn Thế Cờ. Trên Mọi Màn Hình.',
+          bento_sub: 'Thiết kế như một huấn luyện viên ngồi cạnh bàn cờ — kết hợp thị giác toàn màn hình, giải thích tư duy sâu, lưu trữ mẫu cờ cá nhân và tốc độ Cython thuần.',
+          b1_title: 'Thị Giác Toàn Màn Hình',
+          b1_desc: 'Không cần tiện ích trình duyệt hay can thiệp mã web. KnightMind khóa trực tiếp vào mọi bàn cờ hiển thị trên màn hình — Chess.com, Lichess, Roblox 3D, phần mềm máy tính, đấu bot offline hay video YouTube.',
+          env_desktop: 'App Desktop',
+          env_bots: 'Đấu Bot Offline',
+          env_video: 'Video YouTube',
+          env_skins: 'Mọi Giao Diện Bàn',
+          b2_title: 'Giải Thích Chiều Sâu Nước Đi',
+          b2_desc: 'Phân tích rõ khai cuộc, độ sâu tính toán, đòn chiến thuật và chuỗi biến tương lai để bạn tự rèn tư duy cờ thực thụ thay vì chỉ nhìn mũi tên máy móc.',
+          b3_title: 'Kho Dữ Liệu Học Tập Cá Nhân',
+          b3_desc: 'Tự động lưu trữ phong cách chơi, thế cờ puzzle, nước ăn quân quyết định và đòn chiếu ngay trên máy để mỗi ván đấu trở thành tài liệu ôn tập riêng.',
+          vf_playstyles: 'Lối Chơi',
+          vf_puzzles: 'Puzzle',
+          vf_captures: 'Ăn Quân',
+          vf_checks: 'Đòn Chiếu',
+          b4_title: 'Hiệu Năng Lõi Cython',
+          b4_desc: 'Các module lõi biên dịch bằng Cython cho tốc độ nhận diện bàn cờ độ trễ cực thấp, lớp phủ 60fps mượt mà và cơ chế tự động cập nhật kèm khôi phục an toàn.',
+          b4_stat1: 'Đồng Bộ Bàn',
+          b4_stat2: 'Lõi Cython',
+          fp_kicker: 'Minh Bạch & Trách Nhiệm',
+          fp_title: 'Chính Sách Fair Play & Sử Dụng Có Trách Nhiệm',
+          fp_body: 'Chúng tôi luôn thẳng thắn: mọi công cụ phân tích thời gian thực đều có thể bị lạm dụng nếu mang vào trận đấu tính điểm. KnightMind được tạo ra để huấn luyện thực chiến — giúp bạn hiểu <em>vì sao</em> nước cờ mạnh chứ không phải sao chép máy móc.',
+          fp_good_title: 'Khuyến Nghị Cho Học Tập',
+          fp_good_desc: 'Học khai cuộc, tập đấu bot, giải puzzle chiến thuật, chơi giao hữu không tính điểm, bàn cờ Roblox giải trí và phân tích video ván đấu.',
+          fp_avoid_title: 'Tôn Trọng Tính Công Bằng',
+          fp_avoid_desc: 'Vui lòng tôn trọng quy định Fair Play trên các nền tảng đấu hạng và giải đấu. Trình độ thực sự chỉ tăng khi bạn làm chủ được tư duy sau mỗi ván cờ.',
+          dl_title: 'Cài Đặt Nhanh 2 Bước Trên Windows',
+          dl_sub: 'Tải bộ khởi chạy gọn nhẹ từ GitHub Releases. Stockfish và các module thị giác lõi sẽ tự động cài đặt ở lần mở đầu tiên.',
+          step1_title: 'Giải Nén Tệp',
+          step1_desc: 'Giải nén thư mục vừa tải về bất kỳ đâu trên máy (ví dụ Desktop hoặc D:\\KnightMind).',
+          step2_title: 'Chạy KnightMind.exe',
+          step2_desc: 'Mở KnightMind.exe, mở bất kỳ bàn cờ nào trên màn hình và bấm Khóa Bàn Cờ.',
+          dl_btn_primary: 'Tải KnightMind cho Windows',
+          dl_btn_all: 'Tất Cả Phiên Bản',
+          ss_badge: 'Hướng Dẫn Windows SmartScreen',
+          ss_title: 'Lưu Ý Khi Mở Lần Đầu',
+          ss_desc: 'Vì KnightMind là ứng dụng Windows độc lập chưa mua chứng chỉ ký số EV trả phí, Windows Defender SmartScreen có thể hiện bảng xanh ở lần chạy đầu:',
+          ss_step1: 'Bấm "More info"',
+          ss_step2: 'Bấm "Run anyway"',
+          ss_tip: 'Luôn kiểm tra tệp tải xuống từ kho Yukaminam/KnightMind.',
+          cl_label: 'Cập Nhật Mới Nhất',
+          cl_default: 'Lõi thị giác biên dịch Cython, nhận diện toàn màn hình cho Web/Roblox/Desktop, giải thích nước đi thời gian thực và trình cập nhật tự động.',
+          cl_link: 'Xem toàn bộ lịch sử →',
+          footer_desc: 'Trợ lý huấn luyện cờ vua thực chiến và lớp phủ thị giác toàn màn hình cho Windows. Giúp người chơi hiểu sâu mọi bàn cờ và từng nước đi.',
+          footer_lang_btn: 'Switch to English (EN)',
+          footer_col1: 'Sản Phẩm',
+          footer_col2: 'Tài Nguyên & Minh Bạch',
+          footer_tagline: 'Huấn Luyện Cờ Thực Chiến • Thị Giác Toàn Màn Hình',
+          toast_title: 'Đã lưu vào Kho Học Tập',
+          toast_sub: 'Mẫu thế cờ đã được ghi lại để ôn tập sau ván.'
+        }
+      };
+
+      /* -------------------------------------------------------
+         2. CRISP STAUNTON-STYLE INLINE SVG CHESS PIECES
+      -------------------------------------------------------- */
+      const PIECE_SVG = {
+        wK: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none"/></g></svg>`,
+        wQ: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>`,
+        wR: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>`,
+        wB: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none"/></g></svg>`,
+        wN: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><g fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="15.5" r="1.1" fill="#1e293b" stroke="none"/></g></svg>`,
+        wP: `<svg viewBox="0 0 45 45" class="w-[78%] h-[78%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+        bK: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><g fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none" stroke="#94a3b8"/></g></svg>`,
+        bQ: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><g fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>`,
+        bR: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><g fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>`,
+        bB: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><g fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none" stroke="#94a3b8"/></g></svg>`,
+        bN: `<svg viewBox="0 0 45 45" class="w-[82%] h-[82%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><g fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="15.5" r="1.2" fill="#e2e8f0" stroke="none"/></g></svg>`,
+        bP: `<svg viewBox="0 0 45 45" class="w-[78%] h-[78%] drop-shadow-[0_2px_4px_rgba(0,0,0,0.55)]"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#111827" stroke="#e2e8f0" stroke-width="1.35" stroke-linecap="round"/></svg>`
+      };
+
+      /* -------------------------------------------------------
+         3. 3 ACCURATE CHESS SCENARIOS WITH 4-PLY FUTURE LINES
+      -------------------------------------------------------- */
+      const SCENARIOS = {
+        opening: {
+          id: 'opening',
+          depth: 'Depth 22',
+          opening: { en: 'Italian Game • Center Break', vi: 'Khai Cuộc Ý • Đẩy Trung Tâm' },
+          rating: { en: 'Best Move', vi: 'Nước Tốt Nhất' },
+          why: {
+            en: 'Playing 4. c3 prepares a powerful d2–d4 push with tempo against Black’s bishop on c5, seizing a classical two-pawn center while keeping White’s pieces harmoniously developed.',
+            vi: 'Nước 4. c3 chuẩn bị cho cú đẩy d2–d4 đầy uy lực tấn công Tượng đen ở c5, chiếm trọn trung tâm 2 tốt cổ điển đồng thời giữ các quân Trắng phát triển hài hòa.'
+          },
+          tags: { en: ['Italian Game', 'Center Control', 'd4 Break'], vi: ['Khai Cuộc Ý', 'Trung Tâm', 'Đẩy d4'] },
+          baseBoard: {
+            a8:'bR', c8:'bB', d8:'bQ', e8:'bK', g8:'bN', h8:'bR',
+            a7:'bP', b7:'bP', c7:'bP', d7:'bP', f7:'bP', g7:'bP', h7:'bP',
+            c6:'bN', c5:'bB', e5:'bP',
+            c4:'wB', e4:'wP', f3:'wN',
+            a2:'wP', b2:'wP', c2:'wP', d2:'wP', f2:'wP', g2:'wP', h2:'wP',
+            a1:'wR', b1:'wN', c1:'wB', d1:'wQ', e1:'wK', h1:'wR'
+          },
+          plies: [
+            {
+              san: '4. c3', from: 'c2', to: 'c3', evalText: '+1.8', evalPct: 65,
+              nextArrow: ['d2', 'd4'],
+              note: {
+                en: 'Supports the immediate d4 strike and opens the d1–a4 diagonal for White’s Queen.',
+                vi: 'Hỗ trợ trực tiếp cho nước đẩy d4 tiếp theo và mở đường chéo d1–a4 cho Hậu Trắng.'
+              }
+            },
+            {
+              san: '4... Nf6', from: 'g8', to: 'f6', evalText: '+1.6', evalPct: 63,
+              nextArrow: ['d2', 'd4'],
+              note: {
+                en: 'Black counter-attacks the e4 pawn to challenge White’s central ambitions.',
+                vi: 'Đen phát triển Mã phản công tốt e4 nhằm ngăn Trắng chiếm trung tâm dễ dàng.'
+              }
+            },
+            {
+              san: '5. d4', from: 'd2', to: 'd4', evalText: '+2.0', evalPct: 68,
+              nextArrow: ['e5', 'd4'],
+              note: {
+                en: 'White strikes the center with tempo, attacking both the e5 pawn and the c5 bishop.',
+                vi: 'Trắng tung đòn trung tâm d4 cực mạnh, tấn công đồng thời tốt e5 và Tượng c5.'
+              }
+            },
+            {
+              san: '5... exd4', from: 'e5', to: 'd4', evalText: '+2.1', evalPct: 70,
+              nextArrow: ['c3', 'd4'],
+              note: {
+                en: 'After 6. cxd4 Bb4+ 7. Nc3, White enjoys massive central space and rapid piece activity.',
+                vi: 'Sau 6. cxd4 Bb4+ 7. Nc3, Trắng sở hữu không gian trung tâm áp đảo và phát triển quân cực nhanh.'
+              }
+            }
+          ]
+        },
+        tactic: {
+          id: 'tactic',
+          depth: 'Depth 24',
+          opening: { en: 'E-File Battery • Discovered Check', vi: 'Pháo Cột e • Chiếu Mở Ăn Quân' },
+          rating: { en: 'Winning Tactic', vi: 'Đòn Quyết Định' },
+          why: {
+            en: 'White’s Rook on e1 aligns directly with Black’s uncastled King on e8. Jumping the Knight from e5 to c6 delivers a lethal discovered check while simultaneously attacking Black’s Queen on d8.',
+            vi: 'Xe Trắng ở e1 đang ngắm thẳng Vua Đen chưa nhập thành ở e8. Nhảy Mã e5 sang c6 tạo ra đòn chiếu mở chí mạng đồng thời tấn công trực tiếp Hậu Đen tại d8.'
+          },
+          tags: { en: ['Discovered Check', 'Double Attack', 'E-File Pin'], vi: ['Chiếu Mở', 'Tấn Công Đôi', 'Ghim Cột e'] },
+          baseBoard: {
+            a8:'bR', d8:'bQ', e8:'bK', f8:'bB', h8:'bR',
+            a7:'bP', b7:'bP', c7:'bP', f7:'bP', g7:'bP', h7:'bP',
+            c6:'bN', d6:'bP',
+            e5:'wN', c4:'wB',
+            d3:'wP', f3:'wP',
+            a2:'wP', b2:'wP', c2:'wP', g2:'wP', h2:'wP',
+            a1:'wR', d1:'wQ', e1:'wR', g1:'wK'
+          },
+          plies: [
+            {
+              san: '1. Nxc6+', from: 'e5', to: 'c6', evalText: '+4.2', evalPct: 82,
+              nextArrow: ['e1', 'e8'],
+              note: {
+                en: 'Discovered check from Re1! Black cannot save both the King and the Queen on d8.',
+                vi: 'Đòn chiếu mở từ Xe e1! Đen không thể cứu cả Vua lẫn Hậu ở d8 cùng một lúc.'
+              }
+            },
+            {
+              san: '1... Be7', from: 'f8', to: 'e7', evalText: '+4.5', evalPct: 84,
+              nextArrow: ['c6', 'd8'],
+              note: {
+                en: 'Black blocks the e-file check with the bishop, leaving the Queen completely undefended.',
+                vi: 'Đen buộc phải đưa Tượng e7 che chiếu, bỏ mặc Hậu d8 không còn quân bảo vệ.'
+              }
+            },
+            {
+              san: '2. Nxd8', from: 'c6', to: 'd8', evalText: '+6.8', evalPct: 91,
+              nextArrow: ['e8', 'd8'],
+              note: {
+                en: 'White captures the Queen cleanly, gaining a decisive material advantage.',
+                vi: 'Trắng ăn trọn Hậu Đen, tạo lợi thế vật chất áp đảo không thể cứu vãn.'
+              }
+            },
+            {
+              san: '2... Kxd8', from: 'e8', to: 'd8', evalText: '+7.1', evalPct: 93,
+              nextArrow: ['d1', 'e2'],
+              note: {
+                en: 'White is up a full Queen for a minor piece and converts smoothly by trading pieces.',
+                vi: 'Trắng hơn hẳn một Hậu và dễ dàng chuyển hóa thành chiến thắng bằng cách đổi quân.'
+              }
+            }
+          ]
+        },
+        endgame: {
+          id: 'endgame',
+          depth: 'Depth 28',
+          opening: { en: 'Lucena Position • Rook Bridge', vi: 'Cờ Tàn Lucena • Xây Cầu Xe' },
+          rating: { en: 'Winning Technique', vi: 'Kỹ Thuật Thắng' },
+          why: {
+            en: 'White’s pawn is one square from queening, but the White King is trapped in front of it. Playing 1. Rd1+ drives Black’s King off the d-file, then 2. Rd4! builds the classic 4th-rank bridge to block checks.',
+            vi: 'Tốt Trắng chỉ còn 1 ô nữa là phong Hậu nhưng Vua Trắng đang bị kẹt phía trước. Nước 1. Rd1+ đẩy Vua Đen khỏi cột d, sau đó 2. Rd4! dựng "cây cầu hàng 4" kinh điển để chặn mọi đòn chiếu.'
+          },
+          tags: { en: ['Lucena Bridge', 'Rook Endgame', 'Promotion'], vi: ['Cầu Lucena', 'Cờ Tàn Xe', 'Phong Hậu'] },
+          baseBoard: {
+            e8:'wK', c7:'bK', e7:'wP',
+            a2:'bR',
+            f1:'wR'
+          },
+          plies: [
+            {
+              san: '1. Rd1+', from: 'f1', to: 'd1', evalText: '+M6', evalPct: 94,
+              nextArrow: ['c7', 'b6'],
+              note: {
+                en: 'First, cut off the enemy King one file further away so White’s King has room to step out.',
+                vi: 'Trước tiên đẩy Vua Đen lùi xa thêm một cột để Vua Trắng có khoảng trống thoát ra.'
+              }
+            },
+            {
+              san: '1... Kb6', from: 'c7', to: 'b6', evalText: '+M5', evalPct: 95,
+              nextArrow: ['d1', 'd4'],
+              note: {
+                en: 'Black’s King is forced to the b-file, too far to interfere with the e7 promotion square.',
+                vi: 'Vua Đen bị ép sang cột b, quá xa để có thể can thiệp vào ô phong cấp e8.'
+              }
+            },
+            {
+              san: '2. Rd4!', from: 'd1', to: 'd4', evalText: '+M4', evalPct: 97,
+              nextArrow: ['e8', 'f7'],
+              note: {
+                en: 'The iconic Lucena Bridge! The Rook sits on the 4th rank ready to shield the King from vertical checks.',
+                vi: 'Nước dựng Cầu Lucena kinh điển! Xe đứng sẵn ở hàng 4 chờ che chắn cho Vua khỏi các đòn chiếu dọc.'
+              }
+            },
+            {
+              san: '2... Ra1', from: 'a2', to: 'a1', evalText: '+M3', evalPct: 99,
+              nextArrow: ['e8', 'f7'],
+              note: {
+                en: 'After 3. Kf7 Rf1+ 4. Ke6 Re1+ 5. Kd5 Rd1+ 6. Rd4, checks end and the e-pawn queens!',
+                vi: 'Sau 3. Kf7 Rf1+ 4. Ke6 Re1+ 5. Kd5 Rd1+ 6. Rd4, Đen hết nước chiếu và tốt e phong Hậu!'
+              }
+            }
+          ]
+        }
+      };
+
+      /* -------------------------------------------------------
+         4. STUDY VAULT FILTER DATA (BENTO CARD 3)
+      -------------------------------------------------------- */
+      const VAULT_HISTORY = {
+        playstyles: [
+          { title: { en: 'Aggressive Center Break', vi: 'Đẩy Trung Tâm Chủ Động' }, meta: 'Italian • +1.8', badge: '72% WR' },
+          { title: { en: 'Solid King Safety First', vi: 'Ưu Tiên An Toàn Vua' }, meta: 'Queen’s Gambit • +0.9', badge: '68% WR' }
+        ],
+        puzzles: [
+          { title: { en: 'E-File Discovered Check', vi: 'Chiếu Mở Cột e' }, meta: 'Depth 24 • +4.2', badge: 'Solved' },
+          { title: { en: 'Lucena 4th-Rank Bridge', vi: 'Cầu Lucena Hàng 4' }, meta: 'Endgame • +M6', badge: 'Mastered' }
+        ],
+        captures: [
+          { title: { en: 'Nxc6+ Winning Queen on d8', vi: 'Nxc6+ Ăn Hậu Tại d8' }, meta: '+6.8 Material', badge: 'Key' },
+          { title: { en: 'Bxf7+ Tactical Sacrifice', vi: 'Thí Tượng Bxf7+' }, meta: 'King Exposed', badge: 'Brilliant' }
+        ],
+        checks: [
+          { title: { en: 'Double Check Pin Motif', vi: 'Đòn Chiếu Đôi Kèm Ghim' }, meta: 'Forced Mate', badge: 'Check' },
+          { title: { en: 'Back-Rank Deflection', vi: 'Đánh Lạc Hướng Hàng Cuối' }, meta: 'Rd8# Motif', badge: 'Mate' }
+        ]
+      };
+
+      /* -------------------------------------------------------
+         5. APPLICATION STATE
+      -------------------------------------------------------- */
+      const state = {
+        lang: 'en',
+        platform: 'web',
+        scenario: 'opening',
+        plyIndex: 0,
+        visionHudOn: true,
+        vaultSavedIds: new Set(['italian_base', 'fork_pin', 'rook_endgame']),
+        vaultFilter: 'playstyles'
+      };
+
+      /* -------------------------------------------------------
+         6. HELPER: COMPUTE BOARD POSITION AT ANY PLY
+      -------------------------------------------------------- */
+      function getBoardAtPly(scenKey, plyIdx) {
+        const scen = SCENARIOS[scenKey];
+        const board = { ...scen.baseBoard };
+        for (let i = 0; i <= plyIdx; i++) {
+          const mv = scen.plies[i];
+          if (!mv) break;
+          const piece = board[mv.from];
+          if (piece) {
+            delete board[mv.from];
+            board[mv.to] = piece;
+          }
+        }
+        return board;
+      }
+
+      function squareToCenter(sq) {
+        const files = 'abcdefgh';
+        const col = files.indexOf(sq[0]);
+        const row = 8 - parseInt(sq[1], 10);
+        return { x: col * 100 + 50, y: row * 100 + 50 };
+      }
+
+      /* -------------------------------------------------------
+         7. RENDER 8x8 BOARD + ARROWS + COACH HUD
+      -------------------------------------------------------- */
+      function renderDemo() {
+        const scen = SCENARIOS[state.scenario];
+        const activePly = scen.plies[state.plyIndex];
+        const board = getBoardAtPly(state.scenario, state.plyIndex);
+        const grid = document.getElementById('chessGrid');
+        const files = 'abcdefgh';
+
+        let html = '';
+        for (let r = 0; r < 8; r++) {
+          const rank = 8 - r;
+          for (let c = 0; c < 8; c++) {
+            const sq = files[c] + rank;
+            const isLight = (r + c) % 2 === 0;
+            const bgClass = isLight ? 'sq-light' : 'sq-dark';
+            const coordClass = isLight ? 'coord-light' : 'coord-dark';
+            const hlClass = sq === activePly.from ? 'sq-from' : (sq === activePly.to ? 'sq-to' : '');
+            const pieceKey = board[sq];
+            const pieceHtml = pieceKey ? PIECE_SVG[pieceKey] : '';
+
+            const rankLabel = c === 0 ? `<span class="absolute top-0.5 left-1 font-mono text-[9px] font-bold opacity-75 ${coordClass}">${rank}</span>` : '';
+            const fileLabel = r === 7 ? `<span class="absolute bottom-0.5 right-1 font-mono text-[9px] font-bold opacity-75 ${coordClass}">${files[c]}</span>` : '';
+
+            html += `<div class="relative flex items-center justify-center ${bgClass} ${hlClass}">${rankLabel}${fileLabel}${pieceHtml}</div>`;
+          }
+        }
+        grid.innerHTML = html;
+
+        // Render SVG Arrows (Active move in Cyan, Next continuation in Teal)
+        const arrowsLayer = document.getElementById('arrowsLayer');
+        const p1 = squareToCenter(activePly.from);
+        const p2 = squareToCenter(activePly.to);
+        let arrowSvg = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#46c8ff" stroke-width="14" stroke-linecap="round" stroke-opacity="0.82" marker-end="url(#headCyan)" />`;
+
+        if (activePly.nextArrow) {
+          const n1 = squareToCenter(activePly.nextArrow[0]);
+          const n2 = squareToCenter(activePly.nextArrow[1]);
+          arrowSvg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="#14b8a6" stroke-width="10" stroke-dasharray="18 12" stroke-linecap="round" stroke-opacity="0.78" marker-end="url(#headTeal)" />`;
+        }
+        arrowsLayer.innerHTML = arrowSvg;
+
+        // Update Eval Bar
+        document.getElementById('evalFill').style.height = `${activePly.evalPct}%`;
+        document.getElementById('evalText').textContent = activePly.evalText;
+
+        // Update Coach HUD Text
+        document.getElementById('hudOpeningTag').textContent = scen.opening[state.lang];
+        document.getElementById('hudMoveRating').textContent = scen.rating[state.lang];
+        document.getElementById('hudDepth').textContent = `${scen.depth} • ${activePly.evalText}`;
+        document.getElementById('hudWhyText').textContent = scen.why[state.lang];
+        document.getElementById('hudPlyCounter').textContent = `Ply ${state.plyIndex + 1} / 4`;
+        document.getElementById('plyBadgeNum').textContent = String(state.plyIndex + 1);
+        document.getElementById('hudPlyTakeaway').textContent = activePly.note[state.lang];
+
+        // Render 4-Ply PV Stepper Pills
+        const stepper = document.getElementById('pvStepper');
+        stepper.innerHTML = scen.plies.map((ply, idx) => {
+          const active = idx === state.plyIndex;
+          const cls = active
+            ? 'border-skycyan/60 bg-skycyan/20 text-white shadow-[0_0_16px_rgba(70,200,255,0.22)]'
+            : 'border-slate-800 bg-slatecard/80 text-slate-300 hover:border-skycyan/30 hover:text-white';
+          return `<button type="button" data-ply="${idx}" class="ply-btn px-3 py-2 rounded-xl border font-mono text-xs font-semibold transition-all cursor-pointer text-center ${cls}">
+            <span class="block text-[9px] uppercase opacity-70 mb-0.5">Ply ${idx + 1}</span>
+            <span>${ply.san}</span>
+          </button>`;
+        }).join('');
+
+        stepper.querySelectorAll('.ply-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.plyIndex = parseInt(btn.dataset.ply, 10);
+            renderDemo();
+          });
+        });
+
+        // Update Vault Tags & Save Button State
+        const vaultTags = document.getElementById('vaultTags');
+        vaultTags.innerHTML = scen.tags[state.lang]
+          .map(t => `<span class="px-2 py-0.5 rounded-md bg-midnight/85 border border-slate-700/80 font-mono text-[10px] text-slate-300">${t}</span>`)
+          .join('');
+
+        const patternKey = `${state.scenario}_ply_${state.plyIndex}`;
+        const isSaved = state.vaultSavedIds.has(patternKey);
+        const saveBtn = document.getElementById('saveVaultBtn');
+        const saveBtnText = document.getElementById('vaultBtnText');
+        document.getElementById('vaultCount').textContent = String(state.vaultSavedIds.size);
+
+        if (isSaved) {
+          saveBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-tealpulse/50 bg-tealpulse/20 text-tealpulse cursor-pointer';
+          saveBtnText.textContent = I18N[state.lang].vault_btn_saved;
+        } else {
+          saveBtn.className = 'shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border border-skycyan/40 bg-skycyan/15 hover:bg-skycyan/25 text-skycyan cursor-pointer';
+          saveBtnText.textContent = I18N[state.lang].vault_btn_save;
+        }
+      }
+
+      /* -------------------------------------------------------
+         8. RENDER STUDY VAULT BENTO FILTER LIST
+      -------------------------------------------------------- */
+      function renderVaultHistory() {
+        const list = document.getElementById('vaultHistoryList');
+        const items = VAULT_HISTORY[state.vaultFilter] || [];
+        list.innerHTML = items.map(item => `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-midnight/90 border border-skycyan/12">
+            <div>
+              <div class="text-xs sm:text-sm font-semibold text-slate-200">${item.title[state.lang]}</div>
+              <div class="font-mono text-[11px] text-muted">${item.meta}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-tealpulse/15 border border-tealpulse/30 font-mono text-[10px] font-semibold text-tealpulse shrink-0">${item.badge}</span>
+          </div>
+        `).join('');
+      }
+
+      /* -------------------------------------------------------
+         9. APPLY LANGUAGE (EN | VI)
+      -------------------------------------------------------- */
+      function applyLanguage(lang) {
+        state.lang = lang;
+        document.documentElement.lang = lang;
+
+        // Toggle Pill Visuals
+        const thumb = document.getElementById('langThumb');
+        const enLabel = document.getElementById('langEn');
+        const viLabel = document.getElementById('langVi');
+        if (lang === 'vi') {
+          thumb.style.transform = 'translateX(36px)';
+          enLabel.classList.replace('text-white', 'text-muted');
+          viLabel.classList.replace('text-muted', 'text-white');
+        } else {
+          thumb.style.transform = 'translateX(0px)';
+          enLabel.classList.replace('text-muted', 'text-white');
+          viLabel.classList.replace('text-white', 'text-muted');
+        }
+
+        // Update all data-i18n elements
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (I18N[lang][key]) {
+            el.innerHTML = I18N[lang][key];
+          }
+        });
+
+        // Update Vision HUD toggle text
+        const toggleBtn = document.getElementById('toggleVisionFrame');
+        toggleBtn.textContent = state.visionHudOn ? I18N[lang].demo_toggle_on : I18N[lang].demo_toggle_off;
+
+        renderDemo();
+        renderVaultHistory();
+      }
+
+      /* -------------------------------------------------------
+         10. EVENT LISTENERS
+      -------------------------------------------------------- */
+      // Language Toggles
+      document.getElementById('langToggle').addEventListener('click', () => {
+        applyLanguage(state.lang === 'en' ? 'vi' : 'en');
+      });
+      document.getElementById('footerLangToggle').addEventListener('click', () => {
+        applyLanguage(state.lang === 'en' ? 'vi' : 'en');
+      });
+
+      // Mobile Menu
+      const mobileMenu = document.getElementById('mobileMenu');
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Platform Source Switcher
+      const badgeMap = { web: 'WEB CAPTURE', roblox: 'ROBLOX 3D', desktop: 'DESKTOP / VIDEO' };
+      document.querySelectorAll('.platform-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.platform = btn.dataset.platform;
+          const container = document.getElementById('boardContainer');
+          container.classList.remove('board-theme-web', 'board-theme-roblox', 'board-theme-desktop');
+          container.classList.add(`board-theme-${state.platform}`);
+          document.getElementById('boardPlatformBadge').textContent = badgeMap[state.platform];
+
+          document.querySelectorAll('.platform-btn').forEach(b => {
+            const active = b.dataset.platform === state.platform;
+            b.className = active
+              ? 'platform-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-skycyan/45 bg-skycyan/15 text-ink cursor-pointer'
+              : 'platform-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-slate-800 bg-midnight/70 text-muted hover:text-ink cursor-pointer';
+          });
+        });
+      });
+
+      // Vision HUD Frame Toggle
+      document.getElementById('toggleVisionFrame').addEventListener('click', () => {
+        state.visionHudOn = !state.visionHudOn;
+        document.getElementById('visionFrameOverlay').style.opacity = state.visionHudOn ? '1' : '0';
+        document.getElementById('toggleVisionFrame').textContent = state.visionHudOn
+          ? I18N[state.lang].demo_toggle_on
+          : I18N[state.lang].demo_toggle_off;
+      });
+
+      // Scenario Switcher
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.scenario = btn.dataset.scenario;
+          state.plyIndex = 0;
+          document.querySelectorAll('.scenario-btn').forEach(b => {
+            const active = b.dataset.scenario === state.scenario;
+            b.className = active
+              ? 'scenario-btn text-left p-3.5 rounded-2xl border border-skycyan/45 bg-skycyan/12 transition-all cursor-pointer'
+              : 'scenario-btn text-left p-3.5 rounded-2xl border border-slate-800 bg-midnight/65 hover:border-skycyan/25 transition-all cursor-pointer';
+          });
+          renderDemo();
+        });
+      });
+
+      // Save to Study Vault Button + Toast
+      let toastTimer = null;
+      document.getElementById('saveVaultBtn').addEventListener('click', () => {
+        const patternKey = `${state.scenario}_ply_${state.plyIndex}`;
+        state.vaultSavedIds.add(patternKey);
+        renderDemo();
+
+        const toast = document.getElementById('vaultToast');
+        document.getElementById('toastTitle').textContent = I18N[state.lang].toast_title;
+        document.getElementById('toastSub').textContent = I18N[state.lang].toast_sub;
+        toast.classList.remove('toast-exit');
+        toast.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('toast-enter');
+          toast.classList.add('toast-exit');
+        }, 2800);
+      });
+
+      // Study Vault Bento Filter Pills
+      document.querySelectorAll('.vault-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.vaultFilter = btn.dataset.vaultFilter;
+          document.querySelectorAll('.vault-filter-btn').forEach(b => {
+            const active = b.dataset.vaultFilter === state.vaultFilter;
+            b.className = active
+              ? 'vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-skycyan/45 bg-skycyan/15 text-skycyan cursor-pointer'
+              : 'vault-filter-btn px-3 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-700 bg-midnight/80 text-muted hover:text-ink cursor-pointer';
+          });
+          renderVaultHistory();
+        });
+      });
+
+      // 60fps Mouse-Follow Radial Glow on Bento Cards
+      document.querySelectorAll('.spotlight-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Scroll-Reveal Choreography via IntersectionObserver
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+      /* -------------------------------------------------------
+         11. DYNAMIC VERSION.JSON FETCH (WITH SAFE FALLBACK)
+      -------------------------------------------------------- */
+      async function fetchLatestRelease() {
+        try {
+          const res = await fetch(VERSION_JSON_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Manifest unavailable');
+          const data = await res.json();
+
+          const version = data.version || data.launcher_version || data.core_version || null;
+          const downloadUrl = data.launcher_url || data.download_url || data.url || RELEASES_URL;
+          const releaseDate = data.release_date || data.date || null;
+          const notes = data.changelog || data.notes || data.release_notes || null;
+
+          if (version) {
+            const vLabel = version.startsWith('v') ? version : `v${version}`;
+            document.getElementById('heroVersionBadge').textContent = `${vLabel} • Latest Release`;
+            document.getElementById('heroCtaVersion').textContent = vLabel;
+            document.getElementById('dlVersionBadge').textContent = `${vLabel} • Official`;
+            document.getElementById('clVersionTag').textContent = vLabel;
+          }
+
+          if (releaseDate) {
+            const dateEl = document.getElementById('dlDateBadge');
+            dateEl.textContent = releaseDate;
+            dateEl.classList.remove('hidden');
+          }
+
+          if (notes) {
+            document.getElementById('clNotesText').textContent = Array.isArray(notes) ? notes.join(' • ') : String(notes);
+          }
+
+          if (downloadUrl && typeof downloadUrl === 'string') {
+            document.querySelectorAll('[data-download-link]').forEach(a => {
+              a.href = downloadUrl;
+            });
+          }
+        } catch (_) {
+          // Graceful fallback to GitHub Releases if repo/version.json is not live yet
+          document.querySelectorAll('[data-download-link]').forEach(a => {
+            a.href = RELEASES_URL;
+          });
+        }
+      }
+
+      // Initialize
+      document.getElementById('yearNow').textContent = new Date().getFullYear();
+      applyLanguage('en');
+      fetchLatestRelease();
+    })();
+  </script>
+</body>
+</html>
