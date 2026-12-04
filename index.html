@@ -394,7 +394,7 @@
   </header>
 
   <!-- =========================================================
-       2. HERO SECTION + CTA GALLERY BLOCK
+       2. HERO SECTION + CTA GALLERY BLOCK (EXE + ZIP)
   ========================================================== -->
   <section id="top" class="relative pt-32 pb-16 sm:pt-40 sm:pb-20 px-4 overflow-hidden">
     <div class="hero-grid absolute inset-0 -z-10"></div>
@@ -421,17 +421,25 @@
         KnightMind is a real-time practical chess coach and universal screen vision overlay for Windows. Learn opening principles, move depth, tactical traps, and multi-ply future lines directly on any chessboard — Web, Roblox 3D, desktop apps, offline bots, or YouTube videos.
       </p>
 
-      <!-- High-Craft CTA Gallery Action Block -->
-      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-7">
-        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" data-download-link class="cta-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
+      <!-- High-Craft CTA Gallery Action Block: Standalone EXE + Portable ZIP + Releases -->
+      <div class="reveal flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 mb-7">
+        <!-- Primary: Standalone .exe -->
+        <a href="https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind.exe" target="_blank" rel="noopener noreferrer" data-download-exe class="cta-glow w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
-          <span data-i18n="hero_cta_primary">Download KnightMind for Windows</span>
-          <span id="heroCtaVersion" class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-midnight/15 text-midnight font-bold">x64</span>
+          <span data-i18n="hero_cta_primary">Download KnightMind (.exe)</span>
+          <span id="heroCtaVersion" class="font-mono text-[11px] px-2 py-0.5 rounded-lg bg-midnight/15 text-midnight font-bold">v1.0.0</span>
         </a>
 
-        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-slatecard/90 hover:bg-slateelev border border-skycyan/20 hover:border-skycyan/45 text-ink font-semibold text-sm sm:text-base transition-all">
-          <svg class="w-4 h-4 text-skycyan" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-          <span data-i18n="hero_cta_secondary">GitHub Releases</span>
+        <!-- Secondary: Portable .zip -->
+        <a href="https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind_WebInstaller.zip" target="_blank" rel="noopener noreferrer" data-download-zip class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-slatecard/95 hover:bg-slateelev border border-tealpulse/35 hover:border-tealpulse/70 text-ink font-semibold text-sm sm:text-base transition-all shadow-[0_0_24px_rgba(20,184,166,0.12)]">
+          <svg class="w-4 h-4 text-tealpulse shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          <span data-i18n="hero_cta_zip">Download Portable (.zip)</span>
+        </a>
+
+        <!-- Tertiary: GitHub Releases -->
+        <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-midnight/85 hover:bg-slatecard border border-skycyan/15 hover:border-skycyan/40 text-slate-300 hover:text-ink font-semibold text-sm transition-all">
+          <svg class="w-4 h-4 text-skycyan shrink-0" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span data-i18n="hero_cta_secondary">Releases</span>
         </a>
       </div>
 
@@ -764,7 +772,7 @@
   <section id="install-guide" class="py-16 sm:py-24 px-4">
     <div class="max-w-6xl mx-auto space-y-6">
       <div class="grid lg:grid-cols-12 gap-6 items-stretch">
-        <!-- Left: Quick 2-Step Setup & Download Card -->
+        <!-- Left: Quick 2-Option Setup & Download Card -->
         <div class="lg:col-span-7 reveal">
           <div class="relative h-full rounded-3xl p-7 sm:p-9 overflow-hidden border border-skycyan/30 bg-gradient-to-br from-[#0e1c36] via-slatecard to-[#07101f] shadow-[0_24px_85px_rgba(70,200,255,0.14)] flex flex-col justify-between">
             <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[440px] h-[200px] rounded-full bg-skycyan/16 blur-[85px] pointer-events-none"></div>
@@ -773,43 +781,50 @@
               <div class="flex flex-wrap items-center gap-2.5 mb-4">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-midnight/80 border border-skycyan/30 font-mono text-xs text-skycyan">
                   <span class="w-2 h-2 rounded-full bg-tealpulse"></span>
-                  <span id="dlVersionBadge">Latest Release</span>
+                  <span id="dlVersionBadge">v1.0.0 • Official</span>
                 </span>
                 <span id="dlDateBadge" class="hidden font-mono text-xs text-muted"></span>
               </div>
 
-              <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3" data-i18n="dl_title">Quick 2-Step Setup on Windows</h2>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight mb-3" data-i18n="dl_title">Quick Setup on Windows</h2>
               <p class="text-sm text-slate-300 leading-relaxed mb-6" data-i18n="dl_sub">
-                Download the portable launcher from GitHub Releases. Stockfish and core vision modules download automatically on first launch.
+                Choose the standalone .exe for instant launch (auto-installs core files cleanly to your C: drive) or the Portable .zip archive to run from any folder on C: or D:.
               </p>
 
-              <!-- 2-Step Visual Setup Steps -->
+              <!-- 2-Option Visual Setup Cards -->
               <div class="grid sm:grid-cols-2 gap-3 mb-6">
-                <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                <div class="rounded-2xl bg-midnight/85 border border-skycyan/20 p-4">
                   <div class="flex items-center gap-2 mb-1.5">
-                    <span class="w-6 h-6 rounded-lg bg-skycyan/20 text-skycyan font-mono text-xs font-bold flex items-center justify-center">1</span>
-                    <span class="font-semibold text-sm text-ink" data-i18n="step1_title">Extract Archive</span>
+                    <span class="px-2 py-0.5 rounded-md bg-skycyan/20 text-skycyan font-mono text-[10px] font-bold">.EXE</span>
+                    <span class="font-semibold text-sm text-ink" data-i18n="step1_title">Standalone Launcher</span>
                   </div>
-                  <p class="text-xs text-muted leading-relaxed" data-i18n="step1_desc">Unzip the downloaded folder anywhere on your PC (e.g., Desktop or D:\KnightMind).</p>
+                  <p class="text-xs text-muted leading-relaxed" data-i18n="step1_desc">Run KnightMind.exe directly from anywhere. Core files and Stockfish install automatically into %LOCALAPPDATA%\KnightMind.</p>
                 </div>
-                <div class="rounded-2xl bg-midnight/85 border border-skycyan/15 p-4">
+                <div class="rounded-2xl bg-midnight/85 border border-tealpulse/20 p-4">
                   <div class="flex items-center gap-2 mb-1.5">
-                    <span class="w-6 h-6 rounded-lg bg-tealpulse/20 text-tealpulse font-mono text-xs font-bold flex items-center justify-center">2</span>
-                    <span class="font-semibold text-sm text-ink" data-i18n="step2_title">Launch KnightMind.exe</span>
+                    <span class="px-2 py-0.5 rounded-md bg-tealpulse/20 text-tealpulse font-mono text-[10px] font-bold">.ZIP</span>
+                    <span class="font-semibold text-sm text-ink" data-i18n="step2_title">Portable Archive</span>
                   </div>
-                  <p class="text-xs text-muted leading-relaxed" data-i18n="step2_desc">Run KnightMind.exe, open any chessboard on your screen, and press Lock Board.</p>
+                  <p class="text-xs text-muted leading-relaxed" data-i18n="step2_desc">Extract anywhere on C: or D: (e.g., D:\KnightMind) and launch KnightMind.exe — all data stays self-contained inside that folder.</p>
                 </div>
               </div>
             </div>
 
-            <div class="relative z-10 flex flex-col sm:flex-row gap-3">
-              <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" data-download-link class="cta-glow flex-1 inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
-                <span data-i18n="dl_btn_primary">Download KnightMind for Windows</span>
-              </a>
-              <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-midnight/80 hover:bg-midnight border border-skycyan/20 text-slate-200 hover:text-white font-semibold text-sm transition-all" data-i18n="dl_btn_all">
-                All Releases
-              </a>
+            <div class="relative z-10 space-y-3">
+              <div class="flex flex-col sm:flex-row gap-3">
+                <a href="https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind.exe" target="_blank" rel="noopener noreferrer" data-download-exe class="cta-glow flex-1 inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl text-midnight font-bold text-sm sm:text-base">
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                  <span data-i18n="dl_btn_primary">Download .exe</span>
+                </a>
+                <a href="https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind_WebInstaller.zip" target="_blank" rel="noopener noreferrer" data-download-zip class="flex-1 inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-2xl bg-midnight/85 hover:bg-slateelev border border-tealpulse/40 hover:border-tealpulse/75 text-ink font-semibold text-sm sm:text-base transition-all">
+                  <svg class="w-4 h-4 text-tealpulse shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                  <span data-i18n="dl_btn_zip">Download .zip (Portable)</span>
+                </a>
+              </div>
+              <div class="flex items-center justify-between text-xs font-mono text-muted px-1">
+                <span data-i18n="dl_auto_note">Stockfish 19 &amp; Cython core auto-sync on first run</span>
+                <a href="https://github.com/Yukaminam/KnightMind/releases" target="_blank" rel="noopener noreferrer" class="text-skycyan hover:text-white underline underline-offset-4 transition-colors" data-i18n="dl_btn_all">All Releases</a>
+              </div>
             </div>
           </div>
         </div>
@@ -950,8 +965,9 @@
   ========================================================== -->
   <script>
     (() => {
-      const REPO_URL = 'https://github.com/Yukaminam/KnightMind';
       const RELEASES_URL = 'https://github.com/Yukaminam/KnightMind/releases';
+      const DEFAULT_EXE_URL = 'https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind.exe';
+      const DEFAULT_ZIP_URL = 'https://github.com/Yukaminam/KnightMind/releases/latest/download/KnightMind_WebInstaller.zip';
       const VERSION_JSON_URL = 'https://raw.githubusercontent.com/Yukaminam/KnightMind/main/version.json';
 
       /* -------------------------------------------------------
@@ -968,8 +984,9 @@
           nav_cta: 'Download',
           hero_title: 'See Every Board. <span class="text-transparent bg-clip-text bg-gradient-to-r from-skycyan via-sky-300 to-tealpulse">Understand Every Move.</span>',
           hero_sub: 'KnightMind is a real-time practical chess coach and universal screen vision overlay for Windows. Learn opening principles, move depth, tactical traps, and multi-ply future lines directly on any chessboard — Web, Roblox 3D, desktop apps, offline bots, or YouTube videos.',
-          hero_cta_primary: 'Download KnightMind for Windows',
-          hero_cta_secondary: 'GitHub Releases',
+          hero_cta_primary: 'Download KnightMind (.exe)',
+          hero_cta_zip: 'Download Portable (.zip)',
+          hero_cta_secondary: 'Releases',
           hero_meta_cython: 'Native Cython Engine',
           hero_meta_update: 'Auto-Update',
           demo_source_label: 'Screen Source:',
@@ -1022,13 +1039,15 @@
           fp_good_desc: 'Opening study, playing vs. bots, solving tactical puzzles, unrated training games, casual Roblox boards, and post-game video review.',
           fp_avoid_title: 'Respect Competitive Integrity',
           fp_avoid_desc: 'Please respect fair play rules on rated competitive platforms and tournaments. Real improvement comes from mastering the ideas you study.',
-          dl_title: 'Quick 2-Step Setup on Windows',
-          dl_sub: 'Download the portable launcher from GitHub Releases. Stockfish and core vision modules download automatically on first launch.',
-          step1_title: 'Extract Archive',
-          step1_desc: 'Unzip the downloaded folder anywhere on your PC (e.g., Desktop or D:\\KnightMind).',
-          step2_title: 'Launch KnightMind.exe',
-          step2_desc: 'Run KnightMind.exe, open any chessboard on your screen, and press Lock Board.',
-          dl_btn_primary: 'Download KnightMind for Windows',
+          dl_title: 'Quick Setup on Windows',
+          dl_sub: 'Choose the standalone .exe for instant launch (auto-installs core files cleanly to your C: drive) or the Portable .zip archive to run from any folder on C: or D:.',
+          step1_title: 'Standalone Launcher',
+          step1_desc: 'Run KnightMind.exe directly from anywhere. Core files and Stockfish install automatically into %LOCALAPPDATA%\\KnightMind.',
+          step2_title: 'Portable Archive',
+          step2_desc: 'Extract anywhere on C: or D: (e.g., D:\\KnightMind) and launch KnightMind.exe — all data stays self-contained inside that folder.',
+          dl_btn_primary: 'Download .exe',
+          dl_btn_zip: 'Download .zip (Portable)',
+          dl_auto_note: 'Stockfish 19 & Cython core auto-sync on first run',
           dl_btn_all: 'All Releases',
           ss_badge: 'Windows SmartScreen Help',
           ss_title: 'First-Time Launch Notice',
@@ -1057,8 +1076,9 @@
           nav_cta: 'Tải Xuống',
           hero_title: 'Đọc Mọi Bàn Cờ. <span class="text-transparent bg-clip-text bg-gradient-to-r from-skycyan via-sky-300 to-tealpulse">Hiểu Sâu Từng Nước Đi.</span>',
           hero_sub: 'KnightMind là trợ lý huấn luyện cờ vua thực chiến và lớp phủ thị giác toàn màn hình cho Windows. Giải thích lý thuyết khai cuộc, độ sâu tính toán, bẫy chiến thuật và chuỗi nước đi tương lai trên mọi bàn cờ — Web, Roblox 3D, app desktop, đấu bot hay video YouTube.',
-          hero_cta_primary: 'Tải KnightMind cho Windows',
-          hero_cta_secondary: 'GitHub Releases',
+          hero_cta_primary: 'Tải KnightMind (.exe)',
+          hero_cta_zip: 'Tải file .zip (Portable)',
+          hero_cta_secondary: 'Releases',
           hero_meta_cython: 'Lõi Cython Tốc Độ Cao',
           hero_meta_update: 'Tự Động Cập Nhật',
           demo_source_label: 'Nguồn Màn Hình:',
@@ -1111,13 +1131,15 @@
           fp_good_desc: 'Học khai cuộc, tập đấu bot, giải puzzle chiến thuật, chơi giao hữu không tính điểm, bàn cờ Roblox giải trí và phân tích video ván đấu.',
           fp_avoid_title: 'Tôn Trọng Tính Công Bằng',
           fp_avoid_desc: 'Vui lòng tôn trọng quy định Fair Play trên các nền tảng đấu hạng và giải đấu. Trình độ thực sự chỉ tăng khi bạn làm chủ được tư duy sau mỗi ván cờ.',
-          dl_title: 'Cài Đặt Nhanh 2 Bước Trên Windows',
-          dl_sub: 'Tải bộ khởi chạy gọn nhẹ từ GitHub Releases. Stockfish và các module thị giác lõi sẽ tự động cài đặt ở lần mở đầu tiên.',
-          step1_title: 'Giải Nén Tệp',
-          step1_desc: 'Giải nén thư mục vừa tải về bất kỳ đâu trên máy (ví dụ Desktop hoặc D:\\KnightMind).',
-          step2_title: 'Chạy KnightMind.exe',
-          step2_desc: 'Mở KnightMind.exe, mở bất kỳ bàn cờ nào trên màn hình và bấm Khóa Bàn Cờ.',
-          dl_btn_primary: 'Tải KnightMind cho Windows',
+          dl_title: 'Cài Đặt Nhanh Trên Windows',
+          dl_sub: 'Chọn bản .exe chạy trực tiếp (tự cài dữ liệu gọn vào ổ C) hoặc bản .zip Portable để giải nén và đặt ở bất kỳ thư mục nào trên ổ C hoặc ổ D.',
+          step1_title: 'Bản .exe Chạy Ngay',
+          step1_desc: 'Mở trực tiếp KnightMind.exe từ bất kỳ đâu. Lõi ứng dụng và Stockfish sẽ tự cài gọn vào %LOCALAPPDATA%\\KnightMind.',
+          step2_title: 'Bản .zip (Portable)',
+          step2_desc: 'Giải nén vào ổ C hoặc ổ D (ví dụ D:\\KnightMind) rồi chạy KnightMind.exe — toàn bộ dữ liệu nằm gọn trong thư mục đó.',
+          dl_btn_primary: 'Tải file .exe',
+          dl_btn_zip: 'Tải file .zip (Portable)',
+          dl_auto_note: 'Stockfish 19 & lõi Cython tự đồng bộ ở lần chạy đầu',
           dl_btn_all: 'Tất Cả Phiên Bản',
           ss_badge: 'Hướng Dẫn Windows SmartScreen',
           ss_title: 'Lưu Ý Khi Mở Lần Đầu',
@@ -1647,7 +1669,7 @@
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
       /* -------------------------------------------------------
-         11. DYNAMIC VERSION.JSON FETCH (WITH SAFE FALLBACK)
+         11. DYNAMIC VERSION.JSON FETCH (EXE + PORTABLE ZIP)
       -------------------------------------------------------- */
       async function fetchLatestRelease() {
         try {
@@ -1656,7 +1678,8 @@
           const data = await res.json();
 
           const version = data.version || data.launcher_version || data.core_version || null;
-          const downloadUrl = data.launcher_url || data.download_url || data.url || RELEASES_URL;
+          const exeUrl = data.launcher_url || data.exe_url || DEFAULT_EXE_URL;
+          const zipUrl = data.zip_url || data.web_installer_url || DEFAULT_ZIP_URL;
           const releaseDate = data.release_date || data.date || null;
           const notes = data.changelog || data.notes || data.release_notes || null;
 
@@ -1678,15 +1701,23 @@
             document.getElementById('clNotesText').textContent = Array.isArray(notes) ? notes.join(' • ') : String(notes);
           }
 
-          if (downloadUrl && typeof downloadUrl === 'string') {
-            document.querySelectorAll('[data-download-link]').forEach(a => {
-              a.href = downloadUrl;
+          if (exeUrl && typeof exeUrl === 'string') {
+            document.querySelectorAll('[data-download-exe]').forEach(a => {
+              a.href = exeUrl;
+            });
+          }
+
+          if (zipUrl && typeof zipUrl === 'string') {
+            document.querySelectorAll('[data-download-zip]').forEach(a => {
+              a.href = zipUrl;
             });
           }
         } catch (_) {
-          // Graceful fallback to GitHub Releases if repo/version.json is not live yet
-          document.querySelectorAll('[data-download-link]').forEach(a => {
-            a.href = RELEASES_URL;
+          document.querySelectorAll('[data-download-exe]').forEach(a => {
+            a.href = DEFAULT_EXE_URL;
+          });
+          document.querySelectorAll('[data-download-zip]').forEach(a => {
+            a.href = DEFAULT_ZIP_URL;
           });
         }
       }
